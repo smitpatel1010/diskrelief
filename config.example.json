@@ -1,0 +1,16 @@
+{
+  "roots": ["~/Downloads", "~/Desktop", "~/Documents"],
+  "min_file_mb": 1,
+  "exclude": ["*.tmp", "~/Documents/Taxes"],
+  "reference": ["/Volumes/Archive/Photos"],
+  "similar": false,
+  "quick": false,
+  "hash_cache": true,
+  "remember_results": true,
+  "drive_speed": "auto",
+  "keep_rule": "best",
+  "method": "trash",
+  "theme": "auto",
+  "large_file_mb": 100,
+  "old_after_days": 365
+}

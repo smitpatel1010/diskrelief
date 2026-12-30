@@ -1,0 +1,9 @@
+# Copy to .cargo/config.toml for settings that belong to your machine. That file is ignored by git.
+
+# Keep your home folder's name out of compiled binaries.
+# [build]
+# rustflags = ["--remap-path-prefix=/Users/YOU=~"]
+
+# If the Command Line Tools linker rejects your newest SDK, point at an older one.
+# [env]
+# SDKROOT = { value = "/Library/Developer/CommandLineTools/SDKs/MacOSX26.5.sdk", force = false }
