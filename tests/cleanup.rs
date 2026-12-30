@@ -5,7 +5,7 @@ use std::path::{Path, PathBuf};
 use std::process::{Command, Output};
 use std::time::{Duration, SystemTime};
 
-const BIN: &str = env!("CARGO_BIN_EXE_twinsweep");
+const BIN: &str = env!("CARGO_BIN_EXE_diskrelief");
 
 fn fake_home(name: &str) -> PathBuf {
     let dir = PathBuf::from(env!("CARGO_TARGET_TMPDIR")).join(format!("home-{name}-{}", std::process::id()));
@@ -37,7 +37,7 @@ fn brew_calls(home: &Path) -> String {
     fs::read_to_string(home.join("brew-calls")).unwrap_or_default()
 }
 
-fn twinsweep(home: &Path, args: &[&str]) -> Output {
+fn diskrelief(home: &Path, args: &[&str]) -> Output {
     if !home.join("bin/brew").exists() {
         fake_brew(home, "");
     }
@@ -45,7 +45,7 @@ fn twinsweep(home: &Path, args: &[&str]) -> Output {
         .args(args)
         .env("HOME", home)
         .env("PATH", format!("{}:/usr/bin:/bin", home.join("bin").display()))
-        .env("TWINSWEEP_STATE_DIR", home.join("state"))
+        .env("DISKRELIEF_STATE_DIR", home.join("state"))
         .output()
         .unwrap()
 }
@@ -61,7 +61,7 @@ fn age_limits_keep_recent_logs() {
     put(&old, 8192);
     put(&new, 8192);
     age(&old, 30);
-    let o = twinsweep(&h, &["clean", "--apply", "logs"]);
+    let o = diskrelief(&h, &["clean", "--apply", "logs"]);
     assert!(o.status.success(), "{}", text(&o));
     assert!(!old.exists());
     assert!(new.exists());
@@ -83,7 +83,7 @@ fn sweep_honours_the_deny_list_and_recent_files() {
     for p in [&plain, &deny, &playwright] {
         age(p, 30);
     }
-    let o = twinsweep(&h, &["clean", "--apply", "app_caches"]);
+    let o = diskrelief(&h, &["clean", "--apply", "app_caches"]);
     assert!(o.status.success(), "{}", text(&o));
     assert!(!plain.exists());
     assert!(fresh.exists(), "touched in the last two days");
@@ -100,7 +100,7 @@ fn live_databases_stop_a_sweep_of_that_folder() {
     put(&wal, 8192);
     age(&db, 30);
     age(&wal, 30);
-    twinsweep(&h, &["clean", "--apply", "app_caches"]);
+    diskrelief(&h, &["clean", "--apply", "app_caches"]);
     assert!(db.exists() && wal.exists());
 }
 
@@ -134,7 +134,7 @@ fn nothing_outside_a_named_rule_is_touched() {
         "trash",
     ];
     for r in rules {
-        twinsweep(&h, &["clean", "--apply", r]);
+        diskrelief(&h, &["clean", "--apply", r]);
     }
     for p in &keep {
         assert!(p.exists(), "{p:?} must survive");
@@ -146,7 +146,7 @@ fn report_only_rules_refuse_to_run() {
     let h = fake_home("report");
     let vm = h.join("Library/Application Support/Claude/vm_bundles/rootfs.img");
     put(&vm, 8192);
-    let o = twinsweep(&h, &["clean", "--apply", "claude_vm"]);
+    let o = diskrelief(&h, &["clean", "--apply", "claude_vm"]);
     assert!(vm.exists());
     assert!(text(&o).contains("only reports size"), "{}", text(&o));
 }
@@ -154,7 +154,7 @@ fn report_only_rules_refuse_to_run() {
 #[test]
 fn unknown_rules_refuse_to_run() {
     let h = fake_home("unknown");
-    let o = twinsweep(&h, &["clean", "--apply", "everything"]);
+    let o = diskrelief(&h, &["clean", "--apply", "everything"]);
     assert!(text(&o).contains("unknown rule"), "{}", text(&o));
 }
 
@@ -169,7 +169,7 @@ fn symlinks_inside_caches_are_not_followed() {
     age(&cache.join("x.log"), 30);
     #[cfg(unix)]
     std::os::unix::fs::symlink(h.join("Documents"), cache.join("sneaky")).unwrap();
-    twinsweep(&h, &["clean", "--apply", "logs"]);
+    diskrelief(&h, &["clean", "--apply", "logs"]);
     assert!(outside.exists());
 }
 
@@ -187,9 +187,9 @@ fn stale_build_folders_need_a_project_and_no_tracked_files() {
     put(&orphan, 8192);
     age(&orphan, 30);
 
-    let list = twinsweep(&h, &["clean"]);
+    let list = diskrelief(&h, &["clean"]);
     assert!(list.status.success());
-    twinsweep(&h, &["clean", "--apply", "artifacts"]);
+    diskrelief(&h, &["clean", "--apply", "artifacts"]);
     assert!(fresh.exists(), "recent work stays");
     assert!(orphan.exists(), "no Cargo.toml, so this is not a build folder");
 }
@@ -201,11 +201,11 @@ fn dupes_then_apply_preview_changes_nothing() {
     put(&a, 2 << 20);
     put(&b, 2 << 20);
     put(&h.join("Work/b/other.bin"), 3 << 20);
-    let o = twinsweep(&h, &["dupes", h.join("Work").to_str().unwrap()]);
+    let o = diskrelief(&h, &["dupes", h.join("Work").to_str().unwrap()]);
     assert!(o.status.success(), "{}", text(&o));
     let out = text(&o);
     let id = out.split("Plan ").nth(1).unwrap().split(' ').next().unwrap();
-    let preview = twinsweep(&h, &["apply", id]);
+    let preview = diskrelief(&h, &["apply", id]);
     assert!(text(&preview).contains("Nothing changed"));
     assert!(a.exists() && b.exists());
 }
@@ -216,7 +216,7 @@ fn scanning_home_skips_library_and_hidden_tool_folders() {
     put(&h.join("Library/x/f.bin"), 2 << 20);
     put(&h.join("Work/f.bin"), 2 << 20);
     put(&h.join(".config/f.bin"), 2 << 20);
-    let o = twinsweep(&h, &["dupes", h.to_str().unwrap()]);
+    let o = diskrelief(&h, &["dupes", h.to_str().unwrap()]);
     assert!(text(&o).contains("Duplicate files: 0"), "{}", text(&o));
 }
 
@@ -226,10 +226,10 @@ fn installers_go_to_the_trash_and_come_back() {
     let (image, note) = (h.join("Downloads/App.dmg"), h.join("Downloads/notes.txt"));
     put(&image, 8192);
     put(&note, 100);
-    let out = text(&twinsweep(&h, &["clean", "--apply", "installers"]));
+    let out = text(&diskrelief(&h, &["clean", "--apply", "installers"]));
     assert!(!image.exists() && note.exists(), "{out}");
     let id = out.lines().find_map(|l| l.strip_prefix("Session ")).unwrap().split(':').next().unwrap().to_string();
-    let back = text(&twinsweep(&h, &["undo", &id]));
+    let back = text(&diskrelief(&h, &["undo", &id]));
     assert!(image.exists(), "{back}");
 }
 
@@ -238,7 +238,7 @@ fn a_cache_with_no_age_limit_is_emptied_but_its_folder_stays() {
     let h = fake_home("contents");
     let file = h.join(".rustup/downloads/part/x.tar");
     put(&file, 8192);
-    let out = text(&twinsweep(&h, &["clean", "--apply", "rustup_dl"]));
+    let out = text(&diskrelief(&h, &["clean", "--apply", "rustup_dl"]));
     assert!(!file.exists(), "{out}");
     assert!(h.join(".rustup/downloads").exists());
 }
@@ -252,7 +252,7 @@ fn stray_files_do_not_use_up_the_newest_two() {
         fs::File::open(dir.join(name)).unwrap().set_modified(SystemTime::now() - Duration::from_secs(days * 86_400)).unwrap();
     }
     put(&dir.join(".DS_Store"), 6000);
-    let shown = text(&twinsweep(&h, &["clean", "--show", "device_support"]));
+    let shown = text(&diskrelief(&h, &["clean", "--show", "device_support"]));
     assert!(shown.contains("DeviceSupport/17.0"), "{shown}");
     assert!(!shown.contains("DeviceSupport/18.0") && !shown.contains("DeviceSupport/19.0"), "{shown}");
 }
@@ -264,7 +264,7 @@ fn show_lists_contents_and_marks_what_stays() {
     put(&old, 8192);
     put(&new, 8192);
     age(&old, 30);
-    let o = twinsweep(&h, &["clean", "--show", "logs"]);
+    let o = diskrelief(&h, &["clean", "--show", "logs"]);
     let out = text(&o);
     assert!(out.contains("not changed in the last 7 day(s)"), "{out}");
     assert!(out.contains("Library/Logs"), "{out}");
@@ -277,8 +277,8 @@ fn peek_cannot_browse_outside_a_rule() {
     let h = fake_home("peek");
     put(&h.join("Library/Logs/app/a.log"), 100);
     let allowed = [h.join("Library/Logs")];
-    assert!(twinsweep::clean::peek("logs", &h.join("Library/Logs/app"), &allowed).is_ok());
-    assert!(twinsweep::clean::peek("logs", &h.join("Documents"), &allowed).is_err());
+    assert!(diskrelief::clean::peek("logs", &h.join("Library/Logs/app"), &allowed).is_ok());
+    assert!(diskrelief::clean::peek("logs", &h.join("Documents"), &allowed).is_err());
 }
 
 #[test]
@@ -290,10 +290,10 @@ fn a_staged_update_is_never_split() {
     put(&bundle, 8192);
     put(&state, 100);
     age(&bundle, 90);
-    let o = twinsweep(&h, &["clean", "--apply", "app_updates"]);
+    let o = diskrelief(&h, &["clean", "--apply", "app_updates"]);
     assert!(o.status.success(), "{}", text(&o));
     assert!(bundle.exists() && state.exists(), "downloaded today, so all of it stays");
-    let shown = text(&twinsweep(&h, &["clean", "--show", "app_updates"]));
+    let shown = text(&diskrelief(&h, &["clean", "--show", "app_updates"]));
     assert!(!shown.contains("ShipIt"), "{shown}");
 }
 
@@ -304,8 +304,8 @@ fn old_dates_do_not_hide_a_recent_change() {
     put(&file, 100);
     age(&file, 90);
     let hour = Duration::from_secs(3600);
-    assert!(twinsweep::scan::changed_since(&h.join("update"), SystemTime::now() - hour));
-    assert!(!twinsweep::scan::changed_since(&h.join("update"), SystemTime::now() + hour));
+    assert!(diskrelief::scan::changed_since(&h.join("update"), SystemTime::now() - hour));
+    assert!(!diskrelief::scan::changed_since(&h.join("update"), SystemTime::now() + hour));
 }
 
 const BREW_DRY_RUN: &str = r#"[ "$2" = "--dry-run" ] && {
@@ -320,7 +320,7 @@ fn homebrew_lists_what_brew_reports_and_changes_nothing() {
     let h = fake_home("brew-show");
     fake_brew(&h, BREW_DRY_RUN);
     put(&h.join("Library/Caches/Homebrew/huge.bin"), 1 << 20);
-    let out = text(&twinsweep(&h, &["clean", "--show", "homebrew"]));
+    let out = text(&diskrelief(&h, &["clean", "--show", "homebrew"]));
     assert!(out.contains("old version  /opt/homebrew/Cellar/python@3.12/3.12.1"), "{out}");
     assert!(out.contains("old.tar.gz"), "{out}");
     assert!(!out.contains("huge.bin"), "brew would not remove this: {out}");
@@ -331,7 +331,7 @@ fn homebrew_lists_what_brew_reports_and_changes_nothing() {
 fn homebrew_runs_after_a_good_dry_run() {
     let h = fake_home("brew-run");
     fake_brew(&h, BREW_DRY_RUN);
-    let o = twinsweep(&h, &["clean", "--apply", "homebrew"]);
+    let o = diskrelief(&h, &["clean", "--apply", "homebrew"]);
     assert!(o.status.success(), "{}", text(&o));
     assert_eq!(brew_calls(&h), "cleanup --dry-run\ncleanup\n");
 }
@@ -340,16 +340,16 @@ fn homebrew_runs_after_a_good_dry_run() {
 fn homebrew_never_runs_when_the_dry_run_fails() {
     let h = fake_home("brew-fail");
     fake_brew(&h, "exit 1");
-    let o = twinsweep(&h, &["clean", "--apply", "homebrew"]);
+    let o = diskrelief(&h, &["clean", "--apply", "homebrew"]);
     assert!(text(&o).contains("did not run"), "{}", text(&o));
     assert_eq!(brew_calls(&h), "cleanup --dry-run\n");
-    let shown = text(&twinsweep(&h, &["clean", "--show", "homebrew"]));
+    let shown = text(&diskrelief(&h, &["clean", "--show", "homebrew"]));
     assert!(shown.contains("Could not check"), "{shown}");
 }
 
 #[test]
 fn brew_summary_is_read_in_thousands() {
-    let p = twinsweep::clean::parse_preview(
+    let p = diskrelief::clean::parse_preview(
         "Would remove: /opt/homebrew/Cellar/a/1 (10 files, 1MB)\nWould remove (broken link): /x/y\nWarning: skipped\n==> This operation would free approximately 1.5GB of disk space.\n",
     );
     assert_eq!(p.bytes, 1_500_000_000);

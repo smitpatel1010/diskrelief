@@ -1,4 +1,4 @@
-# TwinSweep
+# DiskRelief
 
 **Find duplicate files and folders, see what fills your disk, and clear space safely.**
 
@@ -83,11 +83,11 @@ cargo --version
 ### 2. Get the code and install it
 
 ```bash
-git clone https://github.com/smitpatel1010/twinsweep.git
+git clone https://github.com/smitpatel1010/diskrelief.git
 ```
 
 ```bash
-cd twinsweep
+cd diskrelief
 ```
 
 ```bash
@@ -99,23 +99,23 @@ The first build takes a minute or so.
 ### 3. Run it
 
 ```bash
-twinsweep ui
+diskrelief ui
 ```
 
 If your terminal says `command not found`, open a new window. The Rust installer adds `~/.cargo/bin` to
 your `PATH`, and windows opened earlier don't have it yet.
 
-Your browser opens the TwinSweep screen. Keep the terminal window open while you use it, and press
+Your browser opens the DiskRelief screen. Keep the terminal window open while you use it, and press
 **Ctrl+C** there to stop.
 
 The link printed in the terminal **works once**, for security. Your open browser tab keeps working
-until you stop TwinSweep. To open it again later, start it again for a new link.
+until you stop DiskRelief. To open it again later, start it again for a new link.
 
 ### Let it see everything (optional)
 
-Without Full Disk Access, TwinSweep can't measure the Trash, Mail or Messages. Everything else works.
+Without Full Disk Access, DiskRelief can't measure the Trash, Mail or Messages. Everything else works.
 To turn it on, open **System Settings > Privacy & Security > Full Disk Access**, add your terminal app,
-then restart TwinSweep.
+then restart DiskRelief.
 
 ## Your first clean-up
 
@@ -148,7 +148,7 @@ Quick clean ratings:
 
 - **Safe** rebuilds by itself, so you only lose time or a re-download.
 - **Check first** is fine to remove, but look at the list. It's never ticked for you.
-- **Your call** is measured only. TwinSweep tells you how to deal with it but won't remove it.
+- **Your call** is measured only. DiskRelief tells you how to deal with it but won't remove it.
 
 Press **1** to **7** to switch sections, **/** to search duplicates, and **?** for shortcuts.
 
@@ -192,7 +192,7 @@ devices too.
 Look-alikes, Tidy up finds and files picked from the Space map always go to the Trash, whichever method
 is selected.
 
-Space may not come back right away if Time Machine snapshots exist. TwinSweep tells you when they do.
+Space may not come back right away if Time Machine snapshots exist. DiskRelief tells you when they do.
 
 ## Command line
 
@@ -203,19 +203,19 @@ Everything below works without the browser.
 These change nothing.
 
 ```bash
-twinsweep doctor
+diskrelief doctor
 ```
 
 ```bash
-twinsweep map /Volumes/Backup
+diskrelief map /Volumes/Backup
 ```
 
 ```bash
-twinsweep clean
+diskrelief clean
 ```
 
 ```bash
-twinsweep clean --show app_updates
+diskrelief clean --show app_updates
 ```
 
 ### Find duplicates
@@ -223,7 +223,7 @@ twinsweep clean --show app_updates
 This reports duplicates and saves a plan. It removes nothing.
 
 ```bash
-twinsweep dupes ~/Pictures /Volumes/Backup --quick --reference /Volumes/Backup/Master
+diskrelief dupes ~/Pictures /Volumes/Backup --quick --reference /Volumes/Backup/Master
 ```
 
 | Option | What it does |
@@ -241,54 +241,54 @@ twinsweep dupes ~/Pictures /Volumes/Backup --quick --reference /Volumes/Backup/M
 `dupes` prints a plan ID. The first command previews it, and only `--yes` changes anything.
 
 ```bash
-twinsweep apply PLAN_ID
+diskrelief apply PLAN_ID
 ```
 
 ```bash
-twinsweep apply PLAN_ID --yes
+diskrelief apply PLAN_ID --yes
 ```
 
 ```bash
-twinsweep apply PLAN_ID --yes --method delete
+diskrelief apply PLAN_ID --yes --method delete
 ```
 
 `--method` takes `trash` (the default), `delete` or `clone`.
 
 ### Run cleanups
 
-Take the IDs from `twinsweep clean`. This runs straight away, with no review step.
+Take the IDs from `diskrelief clean`. This runs straight away, with no review step.
 
 ```bash
-twinsweep clean --apply logs npm
+diskrelief clean --apply logs npm
 ```
 
 ### Undo and history
 
 ```bash
-twinsweep sessions
+diskrelief sessions
 ```
 
 ```bash
-twinsweep undo SESSION_ID
+diskrelief undo SESSION_ID
 ```
 
 ```bash
-twinsweep free SESSION_ID
+diskrelief free SESSION_ID
 ```
 
 ### Everything else
 
 | Command | What it does |
 | --- | --- |
-| `twinsweep ui --no-open` | Print the link without opening a browser |
-| `twinsweep recover` | Finish an interrupted space-sharing swap, and report anything else a crash cut short. This also runs on every start |
-| `twinsweep config` | Show where your settings file is and what it holds |
-| `twinsweep help` | List every command |
+| `diskrelief ui --no-open` | Print the link without opening a browser |
+| `diskrelief recover` | Finish an interrupted space-sharing swap, and report anything else a crash cut short. This also runs on every start |
+| `diskrelief config` | Show where your settings file is and what it holds |
+| `diskrelief help` | List every command |
 
 ## Settings
 
-Change these on the **Settings** page, or edit `config.json` by hand. Run `twinsweep config` to find
-it, and see [config.example.json](config.example.json) for a sample. If the file is damaged, TwinSweep
+Change these on the **Settings** page, or edit `config.json` by hand. Run `diskrelief config` to find
+it, and see [config.example.json](config.example.json) for a sample. If the file is damaged, DiskRelief
 falls back to safe defaults.
 
 | Setting | Default | What it does |
@@ -300,7 +300,7 @@ falls back to safe defaults.
 | `similar` | `false` | Look for look-alike photos and videos |
 | `quick` | `false` | Big files only, no folder matching |
 | `hash_cache` | `true` | Remember hashes so unchanged files aren't read again |
-| `remember_results` | `true` | Keep the last scan after you close TwinSweep |
+| `remember_results` | `true` | Keep the last scan after you close DiskRelief |
 | `drive_speed` | `auto` | `auto`, `fast`, or `slow` for spinning disks |
 | `keep_rule` | `best` | Copy kept on the review screen: `best`, `oldest`, `newest` or `shortest` |
 | `method` | `trash` | Default removal: `trash`, `delete` or `clone` |
@@ -308,16 +308,16 @@ falls back to safe defaults.
 | `large_file_mb` | `100` | Size that counts as big in Tidy up |
 | `old_after_days` | `365` | Days unchanged before a big file counts as forgotten |
 
-Two optional environment variables move TwinSweep's files. See [.env.example](.env.example).
+Two optional environment variables move DiskRelief's files. See [.env.example](.env.example).
 
 | Variable | What it does |
 | --- | --- |
-| `TWINSWEEP_STATE_DIR` | Keep all data in another folder |
-| `TWINSWEEP_CONFIG` | Use a settings file somewhere else |
+| `DISKRELIEF_STATE_DIR` | Keep all data in another folder |
+| `DISKRELIEF_CONFIG` | Use a settings file somewhere else |
 
 ## Where your data lives
 
-On macOS, everything is in `~/Library/Application Support/twinsweep`, readable only by your user.
+On macOS, everything is in `~/Library/Application Support/diskrelief`, readable only by your user.
 
 | File | What it holds |
 | --- | --- |
@@ -335,11 +335,11 @@ Free or put back anything waiting in History first, because this deletes the rec
 **Put back** work.
 
 ```bash
-cargo uninstall twinsweep
+cargo uninstall diskrelief
 ```
 
 ```bash
-rm -rf "$HOME/Library/Application Support/twinsweep"
+rm -rf "$HOME/Library/Application Support/diskrelief"
 ```
 
 Then delete the folder you cloned.
@@ -348,12 +348,12 @@ Then delete the folder you cloned.
 
 | What you see | What to do |
 | --- | --- |
-| **"This link has already been used"** | The link works once. Press Ctrl+C in the terminal and start TwinSweep again |
-| **The page stopped responding** | TwinSweep stopped, or the terminal closed. Start it again. Your last results come back |
+| **"This link has already been used"** | The link works once. Press Ctrl+C in the terminal and start DiskRelief again |
+| **The page stopped responding** | DiskRelief stopped, or the terminal closed. Start it again. Your last results come back |
 | **"Quit Brave first"**, or another app | Close that app, then choose **Measure again**. Its cache can't be cleared safely while it runs |
 | **"brew is not installed"** | That tool isn't on this computer, so skip the item |
 | **"Could not check what this would remove"** | The tool's dry run failed, so the cleanup won't run. Try the tool itself in a terminal |
-| **"Only … free, which is too little to work safely"** | TwinSweep needs 500 MB free on the drive it's changing. Clear some caches, or move a few files off that drive, then try again |
+| **"Only … free, which is too little to work safely"** | DiskRelief needs 500 MB free on the drive it's changing. Clear some caches, or move a few files off that drive, then try again |
 | **"… not found in the Trash"** | The Trash was emptied, or the drive those items are on isn't connected. Connect it and try **Put back** again |
 | **Free space didn't change** | Items in the Trash still use space, so free them in **History**. Time Machine snapshots can also hold space |
 | **"Some files could not be read"** | Anything listed is still proven. Check permissions, or whether the drive disconnected |
@@ -380,7 +380,7 @@ matches or match wrongly. That's why they're never preselected and only go to th
 
 ## Privacy and security
 
-TwinSweep makes no network connections of its own. It only runs a tool that may use the network, such as
+DiskRelief makes no network connections of its own. It only runs a tool that may use the network, such as
 `brew cleanup`, when you choose that cleanup.
 
 The review screen is served on `127.0.0.1` for one run, behind a one-time link and per-run secrets. Read
@@ -408,7 +408,7 @@ scripts/check-public.sh
 | macOS | 101 automated tests on APFS. Trash, put back, free and delete were also checked by hand on APFS, HFS+, exFAT and FAT32 disk images |
 | Windows, Linux | Not supported. Some Windows code is in the repository, but it has never been run and the program refuses to start there |
 
-TwinSweep is young. Keep a backup of anything irreplaceable, and start with **Move to Trash**.
+DiskRelief is young. Keep a backup of anything irreplaceable, and start with **Move to Trash**.
 
 ## Inspiration
 

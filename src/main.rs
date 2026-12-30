@@ -1,23 +1,23 @@
+use diskrelief::apply::{self, Action, Live, Method};
+use diskrelief::clean;
+use diskrelief::config::Config;
+use diskrelief::dupes::{self, Options};
+use diskrelief::map;
+use diskrelief::platform;
+use diskrelief::rules::Rating;
+use diskrelief::scan::Progress;
+use diskrelief::server;
+use diskrelief::util::{home, human, thread_count};
 use std::path::PathBuf;
 use std::process::ExitCode;
-use twinsweep::apply::{self, Action, Live, Method};
-use twinsweep::clean;
-use twinsweep::config::Config;
-use twinsweep::dupes::{self, Options};
-use twinsweep::map;
-use twinsweep::platform;
-use twinsweep::rules::Rating;
-use twinsweep::scan::Progress;
-use twinsweep::server;
-use twinsweep::util::{home, human, thread_count};
 
-const HELP: &str = "twinsweep: find duplicates and free disk space safely
+const HELP: &str = "diskrelief: find duplicates and free disk space safely
 
 USAGE
-  twinsweep ui                    Open the review screen in your browser (start here)
-  twinsweep doctor                Show disk state and what can be freed. Changes nothing
-  twinsweep map [PATH]            Show what is using space. Changes nothing
-  twinsweep dupes PATH...         Find duplicate files and folders, and write a plan
+  diskrelief ui                    Open the review screen in your browser (start here)
+  diskrelief doctor                Show disk state and what can be freed. Changes nothing
+  diskrelief map [PATH]            Show what is using space. Changes nothing
+  diskrelief dupes PATH...         Find duplicate files and folders, and write a plan
     --min-mb N                  Smallest file to report (default 1)
     --similar                   Also find look-alike photos and videos (macOS)
     --quick                     Skip small files and folder matching. Best for huge drives
@@ -25,22 +25,22 @@ USAGE
     --reference FOLDER          Always keep copies in this folder. Can repeat
     --slow-drive                Read two files at a time (automatic for spinning disks)
     --json                      Print the full result as JSON
-  twinsweep clean                 List cleanup rules. Changes nothing
-  twinsweep clean --show ID       List exactly what a rule would remove. Changes nothing
-  twinsweep clean --apply ID...   Run the named rules (ids come from `twinsweep clean`)
-  twinsweep apply PLAN            Preview a plan. Changes nothing without --yes
+  diskrelief clean                 List cleanup rules. Changes nothing
+  diskrelief clean --show ID       List exactly what a rule would remove. Changes nothing
+  diskrelief clean --apply ID...   Run the named rules (ids come from `diskrelief clean`)
+  diskrelief apply PLAN            Preview a plan. Changes nothing without --yes
     --yes                       Carry it out
     --method trash|delete|clone trash (default) can be undone but frees nothing yet
                                 delete frees space now and cannot be undone
                                 clone keeps every path and shares blocks (macOS)
-  twinsweep sessions              List past runs
-  twinsweep undo SESSION          Restore a run's items from the Trash
-  twinsweep free SESSION          Permanently delete only that run's items from the Trash
-  twinsweep recover               Finish or report anything a crash interrupted
-  twinsweep config                Show where your settings file is, and what it holds
+  diskrelief sessions              List past runs
+  diskrelief undo SESSION          Restore a run's items from the Trash
+  diskrelief free SESSION          Permanently delete only that run's items from the Trash
+  diskrelief recover               Finish or report anything a crash interrupted
+  diskrelief config                Show where your settings file is, and what it holds
 
 Settings live in a private file outside any repository. See config.example.json.
-Environment: TWINSWEEP_STATE_DIR moves all data, TWINSWEEP_CONFIG moves the settings file.
+Environment: DISKRELIEF_STATE_DIR moves all data, DISKRELIEF_CONFIG moves the settings file.
 ";
 
 fn flag(args: &mut Vec<String>, name: &str) -> bool {
@@ -66,7 +66,7 @@ fn option(args: &mut Vec<String>, name: &str) -> Result<Option<String>, String> 
 /// something.
 fn no_options_left(args: &[String]) -> Result<(), String> {
     match args.iter().find(|a| a.starts_with('-')) {
-        Some(a) => Err(format!("unknown option: {a}. Try `twinsweep help`.")),
+        Some(a) => Err(format!("unknown option: {a}. Try `diskrelief help`.")),
         None => Ok(()),
     }
 }
@@ -197,7 +197,7 @@ fn run_dupes(mut args: Vec<String>) -> Result<(), String> {
         plan.actions.len(),
         human(total)
     );
-    println!("Preview it:  twinsweep apply {}", plan.id);
+    println!("Preview it:  diskrelief apply {}", plan.id);
     Ok(())
 }
 
@@ -244,7 +244,7 @@ fn print_report(r: &apply::Report) {
     println!("Freed now (measured): {}", human(r.freed_measured.max(0) as u64));
     if r.in_trash_items > 0 {
         println!(
-            "Waiting in Trash: {} items, {}. Run `twinsweep free {}` to free them, or `twinsweep undo {}`.",
+            "Waiting in Trash: {} items, {}. Run `diskrelief free {}` to free them, or `diskrelief undo {}`.",
             r.in_trash_items,
             human(r.in_trash_bytes),
             r.session,
@@ -317,7 +317,7 @@ fn run_clean(mut args: Vec<String>) -> Result<(), String> {
     no_options_left(&args)?;
     if !apply {
         print_rules(&clean::evaluate());
-        println!("\nRun some with: twinsweep clean --apply ID ID");
+        println!("\nRun some with: diskrelief clean --apply ID ID");
         return Ok(());
     }
     if args.is_empty() {
@@ -325,8 +325,8 @@ fn run_clean(mut args: Vec<String>) -> Result<(), String> {
     }
     let actions = args.iter().map(|r| Action::Clean { rule: r.clone(), paths: None, bytes: 0 }).collect();
     let plan = apply::Plan {
-        id: twinsweep::util::new_id(),
-        created: twinsweep::util::now(),
+        id: diskrelief::util::new_id(),
+        created: diskrelief::util::now(),
         method: Method::Delete,
         actions,
         dropped: Vec::new(),
@@ -352,7 +352,7 @@ fn run_map(args: Vec<String>) {
 
 fn main() -> ExitCode {
     if cfg!(not(target_os = "macos")) {
-        eprintln!("TwinSweep runs on macOS only for now.");
+        eprintln!("DiskRelief runs on macOS only for now.");
         return ExitCode::FAILURE;
     }
     platform::init_process();
@@ -418,7 +418,7 @@ fn main() -> ExitCode {
             print!("{HELP}");
             Ok(())
         }
-        other => Err(format!("unknown command: {other}. Try `twinsweep help`.")),
+        other => Err(format!("unknown command: {other}. Try `diskrelief help`.")),
     };
     match result {
         Ok(()) => ExitCode::SUCCESS,

@@ -164,7 +164,7 @@ fn same_site(app: &App, req: &Request) -> bool {
 
 fn cookie_name(app: &App) -> String {
     // Cookies ignore ports, so the port goes in the name to keep two runs apart.
-    format!("twinsweep_{}", app.port)
+    format!("diskrelief_{}", app.port)
 }
 
 fn has_session(app: &App, req: &Request) -> bool {
@@ -181,7 +181,7 @@ fn api_allowed(app: &App, req: &Request) -> bool {
     if req.method == "GET" && req.path == "/api/thumb" {
         return has_session(app, req);
     }
-    has_session(app, req) && req.headers.get("x-twinsweep-token").is_some_and(|t| constant_eq(t.as_bytes(), app.api_token.as_bytes()))
+    has_session(app, req) && req.headers.get("x-diskrelief-token").is_some_and(|t| constant_eq(t.as_bytes(), app.api_token.as_bytes()))
 }
 
 fn constant_eq(a: &[u8], b: &[u8]) -> bool {
@@ -199,7 +199,7 @@ fn open_page(app: &App, req: &Request, stream: &mut TcpStream) {
         }
     }
     if !has_session(app, req) {
-        let text = "This link has already been used, or is not from this run. Stop TwinSweep and start it again for a new link.";
+        let text = "This link has already been used, or is not from this run. Stop DiskRelief and start it again for a new link.";
         return respond_with(stream, "403 Forbidden", "text/plain; charset=utf-8", text.as_bytes(), API_POLICY, "");
     }
     let nonce = util::random_hex(16);
@@ -552,7 +552,7 @@ fn reply(stream: &mut TcpStream, result: Result<Value, String>) {
 fn handle(app: Arc<App>, mut stream: TcpStream) {
     let Some(req) = read_request(&mut stream) else { return };
     if !same_site(&app, &req) {
-        return fail(&mut stream, "403 Forbidden", "This request did not come from TwinSweep.");
+        return fail(&mut stream, "403 Forbidden", "This request did not come from DiskRelief.");
     }
     if req.method == "GET" && req.path == "/" {
         return open_page(&app, &req, &mut stream);
@@ -564,7 +564,7 @@ fn handle(app: Arc<App>, mut stream: TcpStream) {
         return respond(&mut stream, "204 No Content", "text/plain", b"");
     }
     if !api_allowed(&app, &req) {
-        return fail(&mut stream, "403 Forbidden", "This page needs the link printed by TwinSweep.");
+        return fail(&mut stream, "403 Forbidden", "This page needs the link printed by DiskRelief.");
     }
     let route = (req.method.as_str(), req.path.as_str());
     match route {
@@ -768,7 +768,7 @@ pub fn serve(open_browser: bool) -> std::io::Result<()> {
     let url = format!("http://127.0.0.1:{port}/?start={start}");
     let config = Config::load();
     let last = if config.remember_results { recall().map(Arc::new) } else { None };
-    println!("TwinSweep is running at:\n\n  {url}\n\nThis link works once. Keep this window open. Press Ctrl+C to stop.");
+    println!("DiskRelief is running at:\n\n  {url}\n\nThis link works once. Keep this window open. Press Ctrl+C to stop.");
     if open_browser {
         platform::open_url(&url);
     }

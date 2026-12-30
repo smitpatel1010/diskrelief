@@ -1,19 +1,19 @@
 //! Every way a file can be removed, put back or left half-done, attacked one at a time.
 //! Runs only on made-up files in a throwaway folder.
 
+use diskrelief::apply::{self, Action, Live, Method, Pick, Plan, Selection};
+use diskrelief::dupes::{self, Options, ScanResult};
+use diskrelief::platform;
+use diskrelief::protect;
+use diskrelief::scan::Progress;
 use serde_json::{json, Value};
 use std::fs;
 use std::os::unix::fs::symlink;
 use std::path::{Path, PathBuf};
 use std::process::{Command, Output};
 use std::sync::atomic::{AtomicU32, Ordering};
-use twinsweep::apply::{self, Action, Live, Method, Pick, Plan, Selection};
-use twinsweep::dupes::{self, Options, ScanResult};
-use twinsweep::platform;
-use twinsweep::protect;
-use twinsweep::scan::Progress;
 
-const BIN: &str = env!("CARGO_BIN_EXE_twinsweep");
+const BIN: &str = env!("CARGO_BIN_EXE_diskrelief");
 static NEXT: AtomicU32 = AtomicU32::new(0);
 
 fn state() -> PathBuf {
@@ -24,7 +24,7 @@ fn sandbox() -> PathBuf {
     let dir = PathBuf::from(env!("CARGO_TARGET_TMPDIR")).join(format!("r{}-{}", std::process::id(), NEXT.fetch_add(1, Ordering::Relaxed)));
     let _ = fs::remove_dir_all(&dir);
     fs::create_dir_all(&dir).unwrap();
-    std::env::set_var("TWINSWEEP_STATE_DIR", state());
+    std::env::set_var("DISKRELIEF_STATE_DIR", state());
     dir.canonicalize().unwrap()
 }
 
@@ -53,7 +53,7 @@ fn scan(root: &Path) -> ScanResult {
 }
 
 fn plan(actions: Vec<Action>, method: Method) -> Plan {
-    Plan { id: twinsweep::util::new_id(), created: 0, method, actions, dropped: Vec::new() }
+    Plan { id: diskrelief::util::new_id(), created: 0, method, actions, dropped: Vec::new() }
 }
 
 fn dup_file(target: &Path, keeper: &Path) -> Action {
@@ -88,7 +88,7 @@ fn twin_folders(d: &Path) -> (PathBuf, PathBuf) {
 fn cli(d: &Path, args: &[&str]) -> Output {
     let home = d.join("home");
     fs::create_dir_all(&home).unwrap();
-    Command::new(BIN).args(args).env("HOME", &home).env("TWINSWEEP_STATE_DIR", d.join("cli-state")).output().unwrap()
+    Command::new(BIN).args(args).env("HOME", &home).env("DISKRELIEF_STATE_DIR", d.join("cli-state")).output().unwrap()
 }
 
 fn text(o: &Output) -> String {
@@ -108,7 +108,7 @@ fn a_saved_folder_plan_run_as_share_space_keeps_every_file() {
     let d = sandbox();
     let (one, two) = twin_folders(&d.join("data"));
     let found = text(&cli(&d, &["dupes", d.join("data").to_str().unwrap(), "--min-mb", "0"]));
-    let id = found.lines().find_map(|l| l.strip_prefix("Preview it:  twinsweep apply ")).expect(&found).to_string();
+    let id = found.lines().find_map(|l| l.strip_prefix("Preview it:  diskrelief apply ")).expect(&found).to_string();
     let out = text(&cli(&d, &["apply", &id, "--yes", "--method", "clone"]));
     for i in 0..3u8 {
         for side in [&one, &two] {
@@ -198,7 +198,7 @@ fn a_pick_inside_a_kept_folder_is_refused() {
 
 #[test]
 fn protected_places_stay_protected_under_their_other_names() {
-    let home = twinsweep::util::home();
+    let home = diskrelief::util::home();
     let data = PathBuf::from("/System/Volumes/Data");
     let under = |p: &Path| data.join(p.strip_prefix("/").unwrap());
     assert!(protect::never_act(&under(&home)).is_some());
@@ -263,7 +263,7 @@ fn put_back_says_when_an_item_is_no_longer_in_the_trash() {
 fn free_never_deletes_outside_the_trash() {
     let d = sandbox();
     put(&d.join("precious.bin"), b"data");
-    let id = twinsweep::util::new_id();
+    let id = diskrelief::util::new_id();
     let stamp = platform::stamp(&d.join("precious.bin")).unwrap();
     add_to_journal(&id, json!({"t":"trashed","target":d.join("x"),"trash":d.join("precious.bin"),"bytes":4,"stamp":stamp}));
     let (freed, _, problems) = apply::free(&id).unwrap();
@@ -287,7 +287,7 @@ fn a_folder_that_cannot_be_fully_deleted_leaves_the_kept_one_whole() {
 
 /// Lay out what a crash in the middle of a clone swap leaves behind.
 fn half_finished_clone(d: &Path, target: &[u8], tmp: &[u8]) -> (PathBuf, PathBuf) {
-    let (t, x) = (d.join("t.bin"), d.join(".twinsweep-x.tmp"));
+    let (t, x) = (d.join("t.bin"), d.join(".diskrelief-x.tmp"));
     put(&t, target);
     put(&x, tmp);
     let sessions = d.join("cli-state/sessions");

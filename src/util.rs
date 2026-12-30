@@ -42,23 +42,23 @@ pub fn home() -> PathBuf {
     std::env::var_os("HOME").or_else(|| std::env::var_os("USERPROFILE")).map(PathBuf::from).unwrap_or_else(|| PathBuf::from("."))
 }
 
-/// Where plans and journals live. Tests point this elsewhere with TWINSWEEP_STATE_DIR.
+/// Where plans and journals live. Tests point this elsewhere with DISKRELIEF_STATE_DIR.
 pub fn state_dir() -> PathBuf {
-    if let Some(dir) = std::env::var_os("TWINSWEEP_STATE_DIR") {
+    if let Some(dir) = std::env::var_os("DISKRELIEF_STATE_DIR") {
         return PathBuf::from(dir);
     }
     #[cfg(windows)]
     {
         if let Some(local) = std::env::var_os("LOCALAPPDATA") {
-            return PathBuf::from(local).join("twinsweep");
+            return PathBuf::from(local).join("diskrelief");
         }
     }
     #[cfg(target_os = "macos")]
     {
-        return home().join("Library/Application Support/twinsweep");
+        return home().join("Library/Application Support/diskrelief");
     }
     #[allow(unreachable_code)]
-    home().join(".twinsweep")
+    home().join(".diskrelief")
 }
 
 /// Held for as long as a run may change the disk. The system drops it if the program stops.
@@ -80,7 +80,7 @@ pub fn lock_runs() -> io::Result<RunLock> {
     if let Some(lock) = try_lock_runs()? {
         return Ok(lock);
     }
-    eprintln!("Waiting for another TwinSweep run to finish.");
+    eprintln!("Waiting for another DiskRelief run to finish.");
     let file = lock_file()?;
     crate::platform::lock(&file, true)?;
     Ok(RunLock(file))

@@ -1,14 +1,14 @@
 //! Runs against the real filesystem in a throwaway folder. Each test attacks one safety promise.
 
+use diskrelief::apply::{self, Action, Live, Method, Pick, Selection};
+use diskrelief::dupes::{self, Options, ScanResult};
+use diskrelief::platform;
+use diskrelief::protect;
+use diskrelief::scan::Progress;
 use std::fs;
 use std::path::{Path, PathBuf};
 use std::process::Command;
 use std::sync::atomic::{AtomicU32, Ordering};
-use twinsweep::apply::{self, Action, Live, Method, Pick, Selection};
-use twinsweep::dupes::{self, Options, ScanResult};
-use twinsweep::platform;
-use twinsweep::protect;
-use twinsweep::scan::Progress;
 
 static NEXT: AtomicU32 = AtomicU32::new(0);
 
@@ -17,7 +17,7 @@ fn sandbox() -> PathBuf {
     let dir = base.join(format!("t{}-{}", std::process::id(), NEXT.fetch_add(1, Ordering::Relaxed)));
     let _ = fs::remove_dir_all(&dir);
     fs::create_dir_all(&dir).unwrap();
-    std::env::set_var("TWINSWEEP_STATE_DIR", base.join("state"));
+    std::env::set_var("DISKRELIEF_STATE_DIR", base.join("state"));
     dir.canonicalize().unwrap()
 }
 
@@ -315,7 +315,7 @@ fn a_parent_swapped_for_a_symlink_is_refused() {
 
 #[test]
 fn protected_places_are_refused() {
-    let home = twinsweep::util::home();
+    let home = diskrelief::util::home();
     for bad in [
         home.clone(),
         home.join("Documents"),
@@ -444,14 +444,14 @@ fn a_user_pick_is_refused_in_protected_places_and_when_changed() {
     let d = sandbox();
     put(&d.join("big.bin"), &bytes(56, 4_000));
     let stamp = platform::stamp(&d.join("big.bin")).unwrap();
-    let protected = twinsweep::util::home().join("Library/Keychains/x");
+    let protected = diskrelief::util::home().join("Library/Keychains/x");
     let mut dropped = Vec::new();
     let kept = apply::validate(vec![Action::UserTrash { target: protected, stamp, keeper: None, bytes: 1 }], &mut dropped);
     assert!(kept.is_empty() && dropped.len() == 1);
 
     put(&d.join("big.bin"), &bytes(57, 4_001));
     let plan = apply::Plan {
-        id: twinsweep::util::new_id(),
+        id: diskrelief::util::new_id(),
         created: 0,
         method: Method::Delete,
         actions: vec![Action::UserTrash { target: d.join("big.bin"), stamp, keeper: None, bytes: 1 }],

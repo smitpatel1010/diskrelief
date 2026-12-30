@@ -1,6 +1,6 @@
 # Security
 
-TwinSweep deletes files, so its bugs can cost people their data. Please report anything that could
+DiskRelief deletes files, so its bugs can cost people their data. Please report anything that could
 remove, expose or corrupt a file.
 
 ## Reporting a problem
@@ -8,7 +8,7 @@ remove, expose or corrupt a file.
 Use GitHub's private vulnerability reporting on this repository, under Security > Report a
 vulnerability. Please do not open a public issue for a security problem.
 
-## What TwinSweep promises
+## What DiskRelief promises
 
 **It stays on your computer.** It makes no network connections of its own, has no telemetry, no
 accounts, no update check and no AI. The one thing it starts that may use the network is a tool you
@@ -28,7 +28,7 @@ photo libraries, keychains, version-control data and the inside of apps are refu
 again at action time.
 
 **Judgment calls go to the Trash.** Look-alikes, tidy-up finds and files picked from the space map
-are never permanently deleted by TwinSweep, whatever method is selected.
+are never permanently deleted by DiskRelief, whatever method is selected.
 
 ## The local web page
 
@@ -63,6 +63,6 @@ contents. You can clear it and the remembered results in Settings.
   look-alike matching off for folders of files you do not trust.
 - **Local users.** The start link is printed to your terminal and passed to your browser, so another
   user on the same computer could race to spend it. You would then see the link refused, and the
-  server would reject you rather than let both in. Stop TwinSweep if that happens.
+  server would reject you rather than let both in. Stop DiskRelief if that happens.
 - **macOS only.** The Windows code has never been run, and the program refuses to start there.
 - **There are no ready-made downloads.** Build from source.

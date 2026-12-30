@@ -569,7 +569,7 @@ fn run_limited(cmd: &mut std::process::Command, limit_secs: u64) -> Option<std::
 
 /// Quick Look renders photos and video frames. The result is a temporary PNG beside nothing of yours.
 fn quick_look_png(path: &Path, size: u32) -> Option<(PathBuf, PathBuf)> {
-    let dir = std::env::temp_dir().join(format!("twinsweep-{}", crate::util::random_hex(12)));
+    let dir = std::env::temp_dir().join(format!("diskrelief-{}", crate::util::random_hex(12)));
     crate::util::private_dir(&dir).ok()?;
     let status = run_limited(
         std::process::Command::new("/usr/bin/qlmanage").arg("-t").arg("-s").arg(size.to_string()).arg("-o").arg(&dir).arg(path),

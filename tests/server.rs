@@ -6,7 +6,7 @@ use std::net::TcpStream;
 use std::path::PathBuf;
 use std::process::{Child, Command, Stdio};
 
-const BIN: &str = env!("CARGO_BIN_EXE_twinsweep");
+const BIN: &str = env!("CARGO_BIN_EXE_diskrelief");
 
 struct Server {
     child: Child,
@@ -31,7 +31,7 @@ fn start(name: &str) -> Server {
         .args(["ui", "--no-open"])
         .env("HOME", &home)
         .env("PATH", format!("{}:/usr/bin:/bin", home.join("bin").display()))
-        .env("TWINSWEEP_STATE_DIR", home.join("state"))
+        .env("DISKRELIEF_STATE_DIR", home.join("state"))
         .stdout(Stdio::piped())
         .spawn()
         .unwrap();
@@ -83,7 +83,7 @@ impl Server {
         let page = self.get("/", &cookie);
         assert_eq!(page.status, 200);
         let token = page.body.split("const token='").nth(1).unwrap().split('\'').next().unwrap().to_string();
-        (cookie, format!("X-Twinsweep-Token: {token}\r\n"))
+        (cookie, format!("X-Diskrelief-Token: {token}\r\n"))
     }
 }
 
@@ -104,7 +104,7 @@ fn the_api_needs_both_cookie_and_token() {
     assert_eq!(s.get("/api/status", "").status, 403);
     assert_eq!(s.get("/api/status", &cookie).status, 403, "a cookie alone is what a cross-site request has");
     assert_eq!(s.get("/api/status", &token).status, 403);
-    assert_eq!(s.get("/api/status", &(cookie.clone() + "X-Twinsweep-Token: wrong\r\n")).status, 403);
+    assert_eq!(s.get("/api/status", &(cookie.clone() + "X-Diskrelief-Token: wrong\r\n")).status, 403);
     assert_eq!(s.get("/api/status", &(cookie + &token)).status, 200);
 }
 
@@ -198,8 +198,8 @@ fn settings_are_cleaned_and_private() {
 
 #[test]
 fn a_formula_at_the_start_of_a_cell_is_neutralised() {
-    assert_eq!(twinsweep::server::csv_cell("=1+1"), "\"'=1+1\"");
-    assert_eq!(twinsweep::server::csv_cell("@x"), "\"'@x\"");
-    assert_eq!(twinsweep::server::csv_cell("a\"b"), "\"a\"\"b\"");
-    assert_eq!(twinsweep::server::csv_cell("/plain/path"), "\"/plain/path\"");
+    assert_eq!(diskrelief::server::csv_cell("=1+1"), "\"'=1+1\"");
+    assert_eq!(diskrelief::server::csv_cell("@x"), "\"'@x\"");
+    assert_eq!(diskrelief::server::csv_cell("a\"b"), "\"a\"\"b\"");
+    assert_eq!(diskrelief::server::csv_cell("/plain/path"), "\"/plain/path\"");
 }

@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>TwinSweep</title>
+<title>DiskRelief</title>
 <link rel="icon" href="/icon.svg" type="image/svg+xml">
 <style>
 :root{color-scheme:light;--bg:#f6f6f7;--card:#fff;--raise:#f0f1f3;--hover:#ebecef;--line:#e4e5e9;--edge:#d3d5db;--ink:#0f1115;--mute:#616672;--accent:#2f4fe8;--soft:#e9edfe;--ok:#0a7347;--ok-bg:#e2f4ea;--warn:#8a5000;--warn-bg:#fcf0da;--bad:#c0261c;--bad-bg:#fdebe9;--btn:#0f1115;--btn-ink:#fff;--used:#2b2f38;--kept:#f2faf6;--box:#8b909c;--shadow:0 1px 2px rgba(15,17,21,.05);--float:0 12px 40px rgba(15,17,21,.16),0 2px 8px rgba(15,17,21,.08);--mono:ui-monospace,SFMono-Regular,Menlo,monospace}
@@ -200,7 +200,7 @@ button.tile:hover{border-color:var(--edge);transform:translateY(-2px)}
 <body>
 <div class="shell">
 <aside>
-  <div class="brand"><img src="/icon.svg" alt="">TwinSweep</div>
+  <div class="brand"><img src="/icon.svg" alt="">DiskRelief</div>
   <nav id="tabs" aria-label="Sections"></nav>
   <div class="foot">
     <div class="meter">
@@ -251,7 +251,7 @@ const num=n=>(n||0).toLocaleString();
 const day=ns=>ns?new Date(ns/1e6).toLocaleDateString():'';
 function span(sec){if(!isFinite(sec)||sec<0)return '';if(sec<60)return 'under a minute';const m=Math.round(sec/60);if(m<60)return m+' min';const h=Math.floor(m/60);return h+' h '+(m%60)+' min'}
 async function api(path,body){
-  const r=await fetch(path,{method:body?'POST':'GET',headers:{'X-Twinsweep-Token':token,'Content-Type':'application/json'},body:body?JSON.stringify(body):undefined});
+  const r=await fetch(path,{method:body?'POST':'GET',headers:{'X-Diskrelief-Token':token,'Content-Type':'application/json'},body:body?JSON.stringify(body):undefined});
   const data=await r.json().catch(()=>({}));
   if(!r.ok)throw new Error(data.error||'Something went wrong');
   return data;
@@ -303,7 +303,7 @@ async function saveConfig(change,note){
 }
 function banners(){
   const d=state.disk;let h='';if(!d)return h;
-  if(d.fda===false)h+=notice(`Full Disk Access is off, so the Trash, Mail and Messages can't be measured. To include them, add your terminal in System Settings &gt; Privacy &amp; Security &gt; Full Disk Access, then restart TwinSweep.`);
+  if(d.fda===false)h+=notice(`Full Disk Access is off, so the Trash, Mail and Messages can't be measured. To include them, add your terminal in System Settings &gt; Privacy &amp; Security &gt; Full Disk Access, then restart DiskRelief.`);
   if(d.snapshots>0)h+=notice(`${d.snapshots} Time Machine snapshot(s) exist. Space from deleted files may not come back until they expire.`);
   return h;
 }
@@ -320,7 +320,7 @@ function renderHome(){
   const used=d?d.total-d.free:0;const clear=Math.min(ready||0,used);const part=b=>d?(b/d.total*100).toFixed(2)+'%':'0%';
   const [free,unit]=d?human(d.free).split(' '):['…',''];
   h+=`<div class="hero"><div><h1 class="sub">Free space on this computer</h1><b>${free}<small>${unit}</small></b>
-    <div class="sub">${d?`of ${human(d.total)}`:''}${d&&d.freed_ever?` · ${human(d.freed_ever)} freed by TwinSweep so far`:''}</div></div>
+    <div class="sub">${d?`of ${human(d.total)}`:''}${d&&d.freed_ever?` · ${human(d.freed_ever)} freed by DiskRelief so far`:''}</div></div>
     ${ready?`<button class="primary" data-goto="clean">${icon('clean')}Clear ${human(ready)} of safe caches</button>`:''}</div>
     <div class="disk" role="img" aria-label="${d?`${human(used)} used, ${human(clear)} of it safe to clear, ${human(d.free)} free`:'Checking disk'}"><i class="u" style="width:${part(used-clear)}"></i><i class="c" style="width:${part(clear)}"></i><i class="f"></i></div>
     <div class="key"><span><i class="u"></i>Used <b>${human(used)}</b></span><span><i class="c"></i>Of that, safe to clear <b>${ready==null?'measuring…':human(ready)}</b></span><span><i class="f"></i>Free <b>${d?human(d.free):'…'}</b></span></div>`;
@@ -331,7 +331,7 @@ function renderHome(){
     ${tile('tidy','Tidy up',s?num(tidyCount()):'Not scanned','Empty items, leftovers, forgotten big files')}
     ${tile('map','Space map',state.mapLevel?human(state.mapLevel.bytes):'Not measured','See what fills your disk')}</div>`;
   if(state.volumes.length)h+=`<h2>Drives</h2><div class="card">${state.volumes.map(v=>`<div class="row mid">${badge('drive')}<div class="grow"><div class="title">${esc(v.name)}</div><div class="sub">${human(v.free)} free of ${human(v.total)}</div></div><span class="actions"><button class="ghost" data-scan-drive="${esc(v.path)}">Find duplicates</button><button class="ghost" data-map-drive="${esc(v.path)}">Map it</button></span></div>`).join('')}</div>`;
-  h+=notice('Private by design: TwinSweep makes no network connections of its own, sends no telemetry and uses no AI. Scanning only reads, and nothing changes until you review and confirm.','plain','lock');
+  h+=notice('Private by design: DiskRelief makes no network connections of its own, sends no telemetry and uses no AI. Scanning only reads, and nothing changes until you review and confirm.','plain','lock');
   return h;
 }
 /* Quick clean */
@@ -673,7 +673,7 @@ function renderSettings(){
   ${field('Smallest file to report','In MB. Smaller files are still compared when matching folders.',`<input type="number" id="cfgMin" min="0" value="${c.min_file_mb}">`)}
   ${field('Drive speed','Slow reads one or two files at a time, which suits spinning disks. Auto asks macOS.',sel('cfgSpeed',[['auto','Auto'],['fast','Fast (SSD)'],['slow','Slow (spinning disk)']],c.drive_speed))}
   ${field('Remember hashes','Unchanged files are not read again, so repeat scans of a large drive take minutes rather than hours.',`<input type="checkbox" class="switch" aria-label="Remember hashes" id="cfgCache" ${c.hash_cache?'checked':''}>`)}
-  ${field('Remember last results','Keeps the last scan after you close TwinSweep.',`<input type="checkbox" class="switch" aria-label="Remember last results" id="cfgResults" ${c.remember_results?'checked':''}>`)}
+  ${field('Remember last results','Keeps the last scan after you close DiskRelief.',`<input type="checkbox" class="switch" aria-label="Remember last results" id="cfgResults" ${c.remember_results?'checked':''}>`)}
   </div><h2>Forgotten files</h2><div class="card">
   ${field('Big means at least','In MB.',`<input type="number" id="cfgLarge" min="1" value="${c.large_file_mb}">`)}
   ${field('Forgotten after','Days without a change.',`<input type="number" id="cfgOld" min="1" value="${c.old_after_days}">`)}
@@ -686,7 +686,7 @@ function renderSettings(){
   <div class="row mid"><div class="grow"><div class="title">Saved hashes</div><div class="sub">${human(d?.cache_bytes)}. File paths and fingerprints, never file contents.</div></div><button class="ghost" data-forget="cache">Clear</button></div>
   <div class="row mid"><div class="grow"><div class="title">Last results</div><div class="sub">The list of duplicates from your last scan.</div></div><button class="ghost" data-forget="results">Clear</button></div>
   <div class="row"><div class="grow"><div class="title">Settings file</div><div class="path sub">${esc(d?.config_path)}</div></div></div>
-  </div><div class="sub">TwinSweep ${esc(d?.version)} · Press ? for keyboard shortcuts.</div>`;
+  </div><div class="sub">DiskRelief ${esc(d?.version)} · Press ? for keyboard shortcuts.</div>`;
 }
 async function saveSettings(){
   await saveConfig({roots:lines($('cfgRoots').value),exclude:lines($('cfgExclude').value),reference:lines($('cfgReference').value),min_file_mb:+$('cfgMin').value||0,drive_speed:$('cfgSpeed').value,hash_cache:$('cfgCache').checked,remember_results:$('cfgResults').checked,large_file_mb:+$('cfgLarge').value||100,old_after_days:+$('cfgOld').value||365,theme:$('cfgTheme').value,method:$('cfgMethod').value,keep_rule:$('cfgKeep').value},'Settings saved');
@@ -810,9 +810,9 @@ async function pollScan(){
 }
 function addRoot(path){path=String(path||'').trim();if(path&&!state.roots.includes(path)){state.roots.push(path);if($('rootBox'))$('rootBox').value='';render()}}
 async function exportResults(format){
-  const r=await fetch('/api/export?format='+format,{headers:{'X-Twinsweep-Token':token}});
+  const r=await fetch('/api/export?format='+format,{headers:{'X-Diskrelief-Token':token}});
   if(!r.ok)return alertBox('Nothing to export yet.');
-  const url=URL.createObjectURL(await r.blob());const a=document.createElement('a');a.href=url;a.download='twinsweep-results.'+format;a.click();URL.revokeObjectURL(url);
+  const url=URL.createObjectURL(await r.blob());const a=document.createElement('a');a.href=url;a.download='diskrelief-results.'+format;a.click();URL.revokeObjectURL(url);
 }
 function compare(g){
   const box=g.members.map((m,i)=>`<div><img alt="Preview" src="/api/thumb?kind=media&g=${g.id}&m=${i}&large=1"><div class="sub">${m.duration?Math.round(m.duration)+'s':m.width+'×'+m.height} · ${human(m.stamp.size)}</div><div class="path">${esc(m.path)}</div></div>`).join('');

@@ -537,7 +537,7 @@ fn run_file(target: &Path, keeper: &Path, ts: &Stamp, ks: &Stamp, method: Method
             if let Some(why) = platform::clone_gate(keeper, target) {
                 return Ok(Step::Failed(why));
             }
-            let tmp = format!(".twinsweep-{}.tmp", new_id());
+            let tmp = format!(".diskrelief-{}.tmp", new_id());
             let parent = target.parent().unwrap_or(Path::new("."));
             j.log(json!({"t":"clone_intent","target":target,"keeper":keeper,"tmp":parent.join(&tmp)}))?;
             let bytes = private_bytes(target);

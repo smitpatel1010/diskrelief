@@ -68,7 +68,7 @@ fn tidy(list: &mut Vec<String>) {
 
 impl Config {
     pub fn path() -> PathBuf {
-        std::env::var_os("TWINSWEEP_CONFIG").map(PathBuf::from).unwrap_or_else(|| state_dir().join("config.json"))
+        std::env::var_os("DISKRELIEF_CONFIG").map(PathBuf::from).unwrap_or_else(|| state_dir().join("config.json"))
     }
 
     pub fn load() -> Config {

@@ -1,6 +1,11 @@
 //! Attacks the comparison engine: exact boundaries, stopped scans, huge groups, remembered hashes
 //! and the new finds. Everything runs on made-up files in a throwaway folder.
 
+use diskrelief::apply;
+use diskrelief::cache;
+use diskrelief::config::Config;
+use diskrelief::dupes::{self, Options, ScanResult};
+use diskrelief::scan::{Filter, Progress};
 use std::fs;
 use std::io::{Seek, SeekFrom, Write};
 use std::path::{Path, PathBuf};
@@ -8,11 +13,6 @@ use std::process::Command;
 use std::sync::atomic::{AtomicU32, Ordering};
 use std::sync::Arc;
 use std::time::{Duration, SystemTime};
-use twinsweep::apply;
-use twinsweep::cache;
-use twinsweep::config::Config;
-use twinsweep::dupes::{self, Options, ScanResult};
-use twinsweep::scan::{Filter, Progress};
 
 static NEXT: AtomicU32 = AtomicU32::new(0);
 
@@ -21,7 +21,7 @@ fn sandbox() -> PathBuf {
     let dir = base.join(format!("e{}-{}", std::process::id(), NEXT.fetch_add(1, Ordering::Relaxed)));
     let _ = fs::remove_dir_all(&dir);
     fs::create_dir_all(&dir).unwrap();
-    std::env::set_var("TWINSWEEP_STATE_DIR", base.join("engine-state"));
+    std::env::set_var("DISKRELIEF_STATE_DIR", base.join("engine-state"));
     dir.canonicalize().unwrap()
 }
 
@@ -124,9 +124,9 @@ fn a_set_larger_than_the_open_file_limit_is_still_compared() {
     for i in 0..300 {
         put(&root.join(format!("many/f{i}.bin")), &data);
     }
-    let bin = env!("CARGO_BIN_EXE_twinsweep");
+    let bin = env!("CARGO_BIN_EXE_diskrelief");
     let script = format!("ulimit -n 64; exec '{bin}' dupes '{}' --min-mb 0 --json", root.display());
-    let out = Command::new("/bin/sh").arg("-c").arg(script).env("TWINSWEEP_STATE_DIR", root.join("state")).output().unwrap();
+    let out = Command::new("/bin/sh").arg("-c").arg(script).env("DISKRELIEF_STATE_DIR", root.join("state")).output().unwrap();
     let text = String::from_utf8_lossy(&out.stdout);
     let result: ScanResult = serde_json::from_str(text.lines().next().unwrap_or("")).unwrap();
     assert!(result.complete, "no file should fail to open");
@@ -286,7 +286,7 @@ fn tidy_finds_are_right_and_never_preselected() {
     let result = scan_with(&root, &Options { large_min: 1 << 20, ..opts() });
     let x = &result.extras;
     let names =
-        |l: &[twinsweep::extras::Loose]| l.iter().map(|i| i.path.file_name().unwrap().to_string_lossy().into_owned()).collect::<Vec<_>>();
+        |l: &[diskrelief::extras::Loose]| l.iter().map(|i| i.path.file_name().unwrap().to_string_lossy().into_owned()).collect::<Vec<_>>();
     assert_eq!(names(&x.empty_files), ["empty.txt"]);
     assert_eq!(names(&x.leftovers), ["old.crdownload"]);
     assert_eq!(names(&x.forgotten), ["old-big.bin"]);
@@ -316,7 +316,7 @@ fn a_stopped_walk_never_reports_unvisited_folders_as_empty() {
 
 #[test]
 fn pieces_of_close_fingerprints_always_overlap() {
-    use twinsweep::similar::bands;
+    use diskrelief::similar::bands;
     for seed in 0..2000u32 {
         let hash = u64::from_le_bytes(blake3::hash(&seed.to_le_bytes()).as_bytes()[..8].try_into().unwrap());
         for distance in [5u32, 8] {
@@ -349,7 +349,7 @@ fn settings_survive_bad_input() {
     assert_eq!(bad.old_after_days, 1);
     assert_eq!(bad.exclude, ["ok"]);
     let file = root.join("private/sub/file.json");
-    twinsweep::util::write_private(&file, b"{}").unwrap();
+    diskrelief::util::write_private(&file, b"{}").unwrap();
     use std::os::unix::fs::PermissionsExt;
     assert_eq!(fs::metadata(&file).unwrap().permissions().mode() & 0o777, 0o600);
     assert_eq!(fs::metadata(file.parent().unwrap()).unwrap().permissions().mode() & 0o777, 0o700);

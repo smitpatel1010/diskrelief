@@ -2,7 +2,7 @@
 
 ## 0.1.0
 
-TwinSweep finds duplicate files and folders on a Mac, shows what fills the disk, and clears space
+DiskRelief finds duplicate files and folders on a Mac, shows what fills the disk, and clears space
 safely. It runs on your own computer, with no accounts, telemetry or uploads. MIT licensed.
 
 **What it does**

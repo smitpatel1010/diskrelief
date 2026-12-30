@@ -11,7 +11,7 @@ mod windows;
 pub use windows::*;
 
 #[cfg(not(any(target_os = "macos", windows)))]
-compile_error!("TwinSweep runs on macOS only.");
+compile_error!("DiskRelief runs on macOS only.");
 
 use serde::{Deserialize, Serialize};
 
