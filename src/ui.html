@@ -4,131 +4,249 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>TwinSweep</title>
+<link rel="icon" href="/icon.svg" type="image/svg+xml">
 <style>
-:root{--bg:#f5f5f2;--card:#fff;--ink:#1b1d1f;--mute:#676b72;--line:#e2e1dc;--accent:#1f6f5c;--accent-ink:#fff;--warn:#9a5500;--warn-bg:#fdf3e4;--bad:#b3261e;--bad-bg:#fcebe9;--ok-bg:#e4f2ee;--bar:#eaeae7;--side:#fbfbf9;--t1:#2a7f6b;--t2:#3a6ea5;--t3:#8a5fb0;--t4:#b9743a;--t5:#b0506f;--t6:#5f7f3a}
-:root[data-theme=dark]{--bg:#121315;--card:#1b1d20;--ink:#ececea;--mute:#9b9fa6;--line:#2d3034;--accent:#4cb79c;--accent-ink:#0b1c18;--warn:#e8a54b;--warn-bg:#32260e;--bad:#f2857d;--bad-bg:#3a1c1a;--ok-bg:#15302a;--bar:#2a2c30;--side:#17181b;--t1:#2f8f78;--t2:#4a82bd;--t3:#9a70c2;--t4:#c98a4e;--t5:#c26283;--t6:#74964a}
-@media (prefers-color-scheme:dark){:root:not([data-theme=light]){--bg:#121315;--card:#1b1d20;--ink:#ececea;--mute:#9b9fa6;--line:#2d3034;--accent:#4cb79c;--accent-ink:#0b1c18;--warn:#e8a54b;--warn-bg:#32260e;--bad:#f2857d;--bad-bg:#3a1c1a;--ok-bg:#15302a;--bar:#2a2c30;--side:#17181b;--t1:#2f8f78;--t2:#4a82bd;--t3:#9a70c2;--t4:#c98a4e;--t5:#c26283;--t6:#74964a}}
+:root{color-scheme:light;--bg:#f6f6f7;--card:#fff;--raise:#f0f1f3;--hover:#ebecef;--line:#e4e5e9;--edge:#d3d5db;--ink:#0f1115;--mute:#616672;--accent:#2f4fe8;--soft:#e9edfe;--ok:#0a7347;--ok-bg:#e2f4ea;--warn:#8a5000;--warn-bg:#fcf0da;--bad:#c0261c;--bad-bg:#fdebe9;--btn:#0f1115;--btn-ink:#fff;--used:#2b2f38;--kept:#f2faf6;--box:#8b909c;--shadow:0 1px 2px rgba(15,17,21,.05);--float:0 12px 40px rgba(15,17,21,.16),0 2px 8px rgba(15,17,21,.08);--mono:ui-monospace,SFMono-Regular,Menlo,monospace}
+:root[data-theme=dark]{color-scheme:dark;--bg:#0b0c0e;--card:#131518;--raise:#1c1f24;--hover:#22252b;--line:#23262c;--edge:#363a43;--ink:#f1f2f4;--mute:#989da8;--accent:#8ea4ff;--soft:#1c2340;--ok:#57d59f;--ok-bg:#11291f;--warn:#efb45f;--warn-bg:#2b210f;--bad:#ff8e84;--bad-bg:#321817;--btn:#f1f2f4;--btn-ink:#0b0c0e;--used:#d5d8de;--kept:#0f1b17;--box:#6a707d;--shadow:none;--float:0 16px 48px rgba(0,0,0,.6),0 0 0 1px rgba(255,255,255,.04)}
+@media (prefers-color-scheme:dark){:root:not([data-theme=light]){color-scheme:dark;--bg:#0b0c0e;--card:#131518;--raise:#1c1f24;--hover:#22252b;--line:#23262c;--edge:#363a43;--ink:#f1f2f4;--mute:#989da8;--accent:#8ea4ff;--soft:#1c2340;--ok:#57d59f;--ok-bg:#11291f;--warn:#efb45f;--warn-bg:#2b210f;--bad:#ff8e84;--bad-bg:#321817;--btn:#f1f2f4;--btn-ink:#0b0c0e;--used:#d5d8de;--kept:#0f1b17;--box:#6a707d;--shadow:none;--float:0 16px 48px rgba(0,0,0,.6),0 0 0 1px rgba(255,255,255,.04)}}
 *{box-sizing:border-box}
-body{margin:0;background:var(--bg);color:var(--ink);font:15px/1.45 -apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,sans-serif}
-.shell{display:grid;grid-template-columns:232px minmax(0,1fr);min-height:100vh}
-aside{background:var(--side);border-right:1px solid var(--line);padding:18px 14px;position:sticky;top:0;height:100vh;display:flex;flex-direction:column;gap:18px}
-.brand{font-size:18px;font-weight:700;letter-spacing:-.02em;padding:0 8px}
-.brand small{display:block;font-size:12px;font-weight:400;color:var(--mute);letter-spacing:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:14.5px/1.5 -apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,sans-serif;-webkit-font-smoothing:antialiased}
+button{font:inherit;color:inherit}
+svg.i{width:18px;height:18px;flex:none;fill:none;stroke:currentColor;stroke-width:1.6;stroke-linecap:round;stroke-linejoin:round}
+:focus-visible{outline:2px solid var(--accent);outline-offset:2px}
+.shell{display:grid;grid-template-columns:240px minmax(0,1fr);min-height:100vh}
+aside{border-right:1px solid var(--line);padding:22px 14px 16px;position:sticky;top:0;height:100vh;display:flex;flex-direction:column;gap:22px}
+.brand{display:flex;align-items:center;gap:10px;font-size:16px;font-weight:650;letter-spacing:-.015em;padding:0 8px}
+.brand img{width:28px;height:28px}
 nav{display:flex;flex-direction:column;gap:2px}
-nav button{display:flex;justify-content:space-between;gap:8px;border:0;background:none;color:var(--mute);font:inherit;padding:8px 10px;border-radius:8px;cursor:pointer;text-align:left}
-nav button:hover{background:var(--bar)}
-nav button.on{background:var(--ok-bg);color:var(--accent);font-weight:600}
-nav kbd{font:11px ui-monospace,Menlo,monospace;opacity:.6}
-.meter{margin-top:auto;padding:0 8px}
-.meter-label{display:flex;justify-content:space-between;font-size:13px;color:var(--mute);margin-bottom:5px;gap:8px}
+nav button{display:flex;align-items:center;gap:11px;border:0;background:none;color:var(--mute);font-weight:500;padding:8px 10px;border-radius:9px;cursor:pointer;text-align:left;transition:background .12s,color .12s}
+nav button:hover{background:var(--hover);color:var(--ink)}
+nav button.on{background:var(--card);color:var(--ink);box-shadow:0 0 0 1px var(--line),var(--shadow)}
+nav button.on svg{color:var(--accent)}
+nav kbd{margin-left:auto;font:11px var(--mono);opacity:.65}
+.foot{margin-top:auto;padding:0 8px;display:grid;gap:14px}
+.meter-label{display:flex;justify-content:space-between;font-size:12.5px;color:var(--mute);margin-bottom:7px;gap:8px}
 .meter-label b{color:var(--ink);font-weight:600}
-.track{height:8px;border-radius:4px;background:var(--bar);overflow:hidden}
-.fill{height:100%;background:var(--accent);transition:width .3s}
+.track,.bar{height:6px;border-radius:3px;background:var(--hover);overflow:hidden}
+.fill{height:100%;border-radius:3px;background:var(--used);transition:width .4s}
 .fill.low{background:var(--bad)}
-main{max-width:1060px;width:100%;margin:0 auto;padding:26px 28px 110px}
-h1{font-size:22px;font-weight:700;letter-spacing:-.02em;margin:0 0 4px}
-.lead{color:var(--mute);margin:0 0 18px}
-h2{font-size:15px;font-weight:650;margin:26px 0 10px}
-.card{background:var(--card);border:1px solid var(--line);border-radius:12px;margin-bottom:10px;overflow:hidden}
-.pad{padding:16px}
-.row{display:flex;gap:12px;align-items:flex-start;padding:12px 14px}
-.row+.row{border-top:1px solid var(--line)}
+.foot-row{display:flex;align-items:center;justify-content:space-between;font-size:12.5px;color:var(--mute)}
+main{max-width:1120px;width:100%;margin:0 auto;padding:40px 36px 130px}
+main.enter{animation:enter .22s ease-out}
+@keyframes enter{from{opacity:0;transform:translateY(6px)}}
+h1{font-size:28px;font-weight:650;letter-spacing:-.025em;line-height:1.15;margin:0 0 6px}
+.lead{color:var(--mute);margin:0 0 26px;max-width:68ch}
+h2{display:flex;justify-content:space-between;align-items:baseline;font-size:15px;font-weight:600;letter-spacing:-.01em;margin:32px 0 12px}
+h2 span{color:var(--mute);font-weight:500;font-size:13.5px;font-variant-numeric:tabular-nums}
+.card{background:var(--card);border:1px solid var(--line);border-radius:14px;margin-bottom:12px;overflow:hidden;box-shadow:var(--shadow)}
+.pad{padding:20px}
+.row{display:flex;gap:14px;align-items:flex-start;padding:14px 18px}
+.row.mid{align-items:center}
+.row+.row,.rule+.rule{border-top:1px solid var(--line)}
 .grow{flex:1;min-width:0}
-.title{font-weight:600}
+.title{font-weight:600;letter-spacing:-.005em;overflow-wrap:anywhere}
 .sub{color:var(--mute);font-size:13px}
 .size{font-variant-numeric:tabular-nums;font-weight:600;white-space:nowrap}
-.path{font:12.5px ui-monospace,SFMono-Regular,Menlo,monospace;overflow-wrap:anywhere}
-.tag{display:inline-block;font-size:12px;padding:1px 7px;border-radius:9px;background:var(--ok-bg);color:var(--accent);margin-left:6px;font-weight:500}
+.path{font:12.5px/1.5 var(--mono);overflow-wrap:anywhere}
+.path i{font-style:normal;color:var(--mute)}
+.ico{display:grid;place-items:center;width:36px;height:36px;border-radius:10px;background:var(--raise);color:var(--mute);flex:none}
+.tag{display:inline-flex;align-items:center;gap:6px;font-size:12px;line-height:20px;padding:0 8px;border-radius:10px;background:var(--ok-bg);color:var(--ok);margin-left:8px;font-weight:500;font-family:-apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,sans-serif;white-space:nowrap;letter-spacing:0;vertical-align:1px}
 .tag.check{background:var(--warn-bg);color:var(--warn)}
-.tag.info{background:var(--bar);color:var(--mute)}
-.notice{background:var(--warn-bg);color:var(--warn);border-radius:10px;padding:10px 12px;margin-bottom:12px;font-size:14px}
+.tag.info{background:var(--raise);color:var(--mute)}
+.notice{display:flex;gap:10px;background:var(--warn-bg);color:var(--warn);border-radius:12px;padding:12px 14px;margin-bottom:14px;font-size:13.5px}
+.notice svg{margin-top:1px}
 .notice.bad{background:var(--bad-bg);color:var(--bad)}
-.notice.plain{background:var(--card);border:1px solid var(--line);color:var(--mute)}
-button{font:inherit}
-button.primary,button.ghost{border-radius:8px;padding:8px 14px;cursor:pointer;border:1px solid var(--line);background:var(--card);color:var(--ink)}
-button.ghost:hover{background:var(--bar)}
-button.primary{background:var(--accent);border-color:var(--accent);color:var(--accent-ink);font-weight:600}
-button.danger{background:var(--bad);border-color:var(--bad);color:#fff}
-button:disabled{opacity:.5;cursor:default}
-button.link{border:0;background:none;color:var(--accent);padding:0;font-size:13px;cursor:pointer;white-space:nowrap}
-:focus-visible{outline:2px solid var(--accent);outline-offset:2px}
-input[type=text],input[type=number],input[type=search],select,textarea{font:inherit;padding:8px 10px;border:1px solid var(--line);border-radius:8px;background:var(--card);color:var(--ink)}
-input[type=search]{min-width:170px}
-textarea{width:100%;min-height:76px;font:13px ui-monospace,Menlo,monospace}
-input[type=checkbox]{margin:3px 0 0;accent-color:var(--accent);width:16px;height:16px;flex:none}
-.check-label{display:flex;gap:7px;align-items:center;font-size:14px;color:var(--mute);cursor:pointer}
-.controls{display:flex;gap:8px;flex-wrap:wrap;margin-bottom:12px;align-items:center}
-.seg{display:inline-flex;border:1px solid var(--line);border-radius:8px;overflow:hidden;flex-wrap:wrap}
-.seg button{border:0;background:var(--card);color:var(--mute);padding:7px 12px;cursor:pointer}
-.seg button.on{background:var(--ok-bg);color:var(--accent);font-weight:600}
-.chips{display:flex;gap:6px;flex-wrap:wrap;margin-bottom:12px}
-.chip{display:inline-flex;gap:6px;align-items:center;background:var(--bar);border-radius:8px;padding:5px 9px;font:12.5px ui-monospace,Menlo,monospace;overflow-wrap:anywhere}
-.chip button{border:0;background:none;color:var(--mute);cursor:pointer;padding:0 2px}
-.member{display:flex;gap:10px;align-items:center;padding:6px 14px 6px 38px}
-.member label{display:flex;gap:9px;align-items:center;flex:1;min-width:0;cursor:pointer}
-.member.nest{padding-left:62px}
-.member.nest2{padding-left:86px}
-.keep{font-size:12px;font-weight:600;color:var(--accent);white-space:nowrap}
-.thumb{width:64px;height:64px;object-fit:cover;border-radius:6px;background:var(--bar);flex:none;cursor:zoom-in}
-.actions{display:flex;gap:12px;align-items:center;flex:none;flex-wrap:wrap;justify-content:flex-end}
-.explain{padding:0 14px 8px 42px}
-.drawer{position:fixed;left:232px;right:0;bottom:0;background:var(--card);border-top:1px solid var(--line);padding:12px 28px;display:none;z-index:5}
-.drawer.show{display:block}
-.drawer div{max-width:1004px;margin:0 auto;display:flex;align-items:center;justify-content:space-between;gap:12px;flex-wrap:wrap}
-dialog{border:1px solid var(--line);border-radius:14px;background:var(--card);color:var(--ink);max-width:620px;width:calc(100% - 32px);padding:20px}
+.notice.plain{background:none;border:1px solid var(--line);color:var(--mute)}
+button.primary,button.ghost,button.small,button.icon{display:inline-flex;align-items:center;justify-content:center;gap:7px;white-space:nowrap;cursor:pointer;transition:background .12s,border-color .12s,opacity .12s}
+button.primary,button.ghost{border-radius:10px;padding:8px 14px;font-weight:500;border:1px solid var(--line);background:var(--card)}
+button.ghost svg,button.primary svg{width:16px;height:16px}
+button.ghost:hover{background:var(--hover);border-color:var(--edge)}
+button.primary{background:var(--btn);border-color:var(--btn);color:var(--btn-ink)}
+button.primary:hover{opacity:.86}
+button.danger{background:#cf3328;border-color:#cf3328;color:#fff}
+button:disabled{opacity:.45;cursor:default}
+button.small{border:1px solid var(--line);background:none;color:var(--mute);border-radius:8px;padding:3px 9px;font-size:12.5px;font-weight:500}
+button.small:hover,button.icon:hover{background:var(--hover);color:var(--ink)}
+button.icon{border:0;background:none;color:var(--mute);border-radius:8px;width:30px;height:30px;padding:0}
+button.icon svg{width:16px;height:16px}
+button.link{display:inline-flex;align-items:center;gap:3px;border:0;background:none;color:var(--accent);padding:0;font-size:13px;font-weight:500;cursor:pointer;text-align:left}
+button.link:hover{text-decoration:underline;text-underline-offset:3px}
+button.link svg{width:14px;height:14px;transition:transform .15s}
+button.link.open svg{transform:rotate(90deg)}
+input[type=text],input[type=number],input[type=search],select,textarea{font:inherit;color:inherit;padding:8px 12px;border:1px solid var(--line);border-radius:10px;background:var(--card);transition:border-color .12s}
+input:hover,select:hover,textarea:hover{border-color:var(--edge)}
+input[type=search]{min-width:220px}
+select{appearance:none;-webkit-appearance:none;cursor:pointer;padding-right:32px;background-image:linear-gradient(45deg,transparent 40%,var(--mute) 40% 60%,transparent 60%),linear-gradient(-45deg,transparent 40%,var(--mute) 40% 60%,transparent 60%);background-size:5px 5px;background-position:calc(100% - 17px) 53%,calc(100% - 13px) 53%;background-repeat:no-repeat}
+textarea{display:block;width:100%;min-height:84px;font:12.5px/1.6 var(--mono);resize:vertical}
+::placeholder{color:var(--mute);opacity:1}
+input[type=checkbox]{appearance:none;-webkit-appearance:none;margin:1px 0 0;width:18px;height:18px;border:1.5px solid var(--box);border-radius:6px;background:var(--card);flex:none;cursor:pointer;display:grid;place-items:center;transition:background .12s,border-color .12s}
+input[type=checkbox]:hover{border-color:var(--accent)}
+input[type=checkbox]::before{content:"";width:9px;height:5px;margin-top:-2px;border:solid var(--card);border-width:0 0 2px 2px;transform:rotate(-45deg);opacity:0}
+input[type=checkbox]:checked{background:var(--accent);border-color:var(--accent)}
+input[type=checkbox]:checked::before{opacity:1}
+input[type=checkbox]:disabled{opacity:.4;cursor:default}
+input.switch[type=checkbox]{width:38px;height:22px;border-radius:11px;border:0;background:var(--box);place-items:center start;padding:0 3px}
+input.switch[type=checkbox]::before{width:16px;height:16px;margin:0;border:0;border-radius:50%;background:#fff;opacity:1;transform:none;transition:transform .16s}
+input.switch[type=checkbox]:checked{background:var(--accent)}
+input.switch[type=checkbox]:checked::before{transform:translateX(16px);background:var(--card)}
+.check-label{display:flex;gap:10px;align-items:center;cursor:pointer}
+.check-label input{margin:0}
+.controls{display:flex;gap:8px;flex-wrap:wrap;margin-bottom:14px;align-items:center}
+.seg{display:inline-flex;flex-wrap:wrap;gap:2px;background:var(--raise);border-radius:11px;padding:3px}
+.seg button{border:0;background:none;color:var(--mute);font-weight:500;padding:6px 12px;border-radius:8px;cursor:pointer;transition:color .12s}
+.seg button:hover{color:var(--ink)}
+.seg button.on{background:var(--card);color:var(--ink);box-shadow:0 0 0 1px var(--line),0 1px 2px rgba(0,0,0,.06)}
+.seg small{font-size:12px;color:var(--mute);font-variant-numeric:tabular-nums;margin-left:5px}
+.chips{display:flex;gap:8px;flex-wrap:wrap;margin-bottom:14px}
+.chip{display:inline-flex;gap:8px;align-items:center;background:var(--raise);border-radius:9px;padding:6px 6px 6px 10px;font:12.5px var(--mono);overflow-wrap:anywhere}
+.chip svg{width:15px;height:15px;color:var(--mute)}
+.chip button{display:grid;border:0;background:none;color:var(--mute);cursor:pointer;padding:3px;border-radius:5px}
+.chip button:hover{background:var(--hover);color:var(--ink)}
+.chip button svg{width:12px;height:12px;color:inherit}
+.member{display:flex;gap:12px;align-items:center;padding:8px 18px}
+.group .member{border-top:1px solid var(--line);padding-block:10px}
+.member label{display:flex;gap:14px;align-items:center;flex:1;min-width:0;cursor:pointer}
+.member label.fixed{cursor:default}
+.member input[type=checkbox]{margin:0}
+.member.nest{padding-left:50px}
+.member.nest2{padding-left:76px}
+.member.kept{background:var(--kept)}
+.kept .tick{display:grid;place-items:center;width:18px;height:18px;border-radius:50%;background:var(--ok);color:var(--card);flex:none}
+.kept .tick svg{width:12px;height:12px;stroke-width:2.6}
+.keep{font-size:12.5px;font-weight:600;color:var(--ok);white-space:nowrap;padding:0 6px}
+.nothumb{width:72px;height:54px}
+.thumb{width:72px;height:54px;object-fit:cover;border-radius:8px;background:var(--raise);flex:none;cursor:zoom-in}
+.actions{display:flex;gap:8px;align-items:center;flex:none;flex-wrap:wrap;justify-content:flex-end}
+.explain{padding:0 18px 10px 50px}
+.nest-list{padding-bottom:10px}
+.amount{width:132px;flex:none;text-align:right}
+.amount .bar{height:4px;margin-top:8px}
+.dock{position:fixed;left:240px;right:0;bottom:24px;display:flex;justify-content:center;pointer-events:none;opacity:0;transform:translateY(16px);transition:opacity .18s,transform .18s;visibility:hidden;z-index:5;padding:0 16px}
+.dock.show{opacity:1;transform:none;visibility:visible}
+.dock div{pointer-events:auto;display:flex;align-items:center;gap:22px;background:var(--card);border:1px solid var(--line);box-shadow:var(--float);border-radius:16px;padding:9px 9px 9px 20px;font-weight:500;font-variant-numeric:tabular-nums}
+dialog{border:1px solid var(--line);border-radius:18px;background:var(--card);color:var(--ink);max-width:600px;width:calc(100% - 32px);padding:24px;box-shadow:var(--float)}
+dialog[open]{animation:enter .18s ease-out}
 dialog.wide{max-width:980px}
-dialog::backdrop{background:rgba(0,0,0,.45)}
-dialog h3{margin:0 0 8px;font-size:16px}
-.scrolly{max-height:280px;overflow:auto;margin:8px 0;border:1px solid var(--line);border-radius:8px;padding:8px 10px}
-.buttons{display:flex;justify-content:flex-end;gap:8px;margin-top:16px;flex-wrap:wrap}
-.bar{height:5px;background:var(--bar);border-radius:3px;overflow:hidden;margin-top:6px}
-.bar i{display:block;height:100%;background:var(--accent);transition:width .3s}
-.bar.big{height:10px;border-radius:5px}
-.clickable{cursor:pointer}
-.clickable:hover{background:var(--bar)}
-details summary{cursor:pointer;color:var(--mute);font-size:13px;padding:0 14px 10px}
-.empty{color:var(--mute);padding:28px 14px;text-align:center}
-.tiles{display:grid;grid-template-columns:repeat(auto-fit,minmax(170px,1fr));gap:10px;margin-bottom:14px}
-.tile{background:var(--card);border:1px solid var(--line);border-radius:12px;padding:12px 14px;text-align:left;color:inherit;font:inherit}
-button.tile{cursor:pointer}
-button.tile:hover{border-color:var(--accent)}
-.tile b{display:block;font-size:21px;font-variant-numeric:tabular-nums;letter-spacing:-.01em}
-.hero{font-size:40px;font-weight:700;letter-spacing:-.03em;line-height:1.1;font-variant-numeric:tabular-nums}
-.split{display:grid;grid-template-columns:repeat(auto-fit,minmax(280px,1fr));gap:10px;margin-bottom:12px}
-.treemap{position:relative;height:380px;border-radius:12px;overflow:hidden;margin-bottom:12px;background:var(--bar)}
-.tm{position:absolute;border:1px solid var(--card);color:#fff;padding:6px 8px;overflow:hidden;cursor:pointer;font-size:12.5px;line-height:1.25;text-align:left}
-.tm:hover{filter:brightness(1.12)}
+dialog::backdrop{background:rgba(8,9,12,.5);backdrop-filter:blur(3px)}
+dialog h3{margin:0 0 12px;font-size:19px;font-weight:650;letter-spacing:-.02em}
+.scrolly{max-height:300px;overflow:auto;margin:10px 0;border-radius:12px;background:var(--raise);padding:12px 14px}
+.buttons{display:flex;justify-content:flex-end;gap:8px;margin-top:22px;flex-wrap:wrap}
+.buttons:empty{margin:0}
+.bar i{display:block;height:100%;border-radius:3px;background:var(--accent);transition:width .5s}
+.bar.big{height:8px;border-radius:4px;margin:14px 0 10px}
+.bar.wait i{width:30%!important;animation:slide 1.3s ease-in-out infinite alternate}
+@keyframes slide{to{transform:translateX(233%)}}
+details{margin:6px 0 14px}
+details summary{cursor:pointer;color:var(--mute);font-size:13px;padding:6px 0}
+.empty{display:grid;justify-items:center;gap:14px;color:var(--mute);padding:52px 20px;text-align:center}
+.empty .ico{width:48px;height:48px;border-radius:14px}
+.empty .ico svg{width:22px;height:22px}
+.tiles{display:grid;grid-template-columns:repeat(auto-fit,minmax(190px,1fr));gap:12px;margin-bottom:14px}
+.tile{display:flex;flex-direction:column;background:var(--card);border:1px solid var(--line);border-radius:14px;padding:16px 18px;text-align:left;box-shadow:var(--shadow)}
+.tile b{font-size:24px;font-weight:650;font-variant-numeric:tabular-nums;letter-spacing:-.025em;line-height:1.25}
+button.tile{cursor:pointer;transition:border-color .15s,transform .15s}
+button.tile:hover{border-color:var(--edge);transform:translateY(-2px)}
+.tile .top{display:flex;justify-content:space-between;align-items:center;margin-bottom:22px;color:var(--mute)}
+.tile .top>svg{opacity:.55;transition:transform .15s,opacity .15s}
+.tile:hover .top>svg{transform:translateX(3px);opacity:1}
+.tile .name{font-weight:500}
+.tile b.none{color:var(--mute);font-weight:500}
+.found{display:flex;align-items:baseline;gap:12px;flex-wrap:wrap;margin:28px 0 16px}
+.found b{font-size:34px;font-weight:650;letter-spacing:-.035em;line-height:1.1;font-variant-numeric:tabular-nums}
+.found .sub{flex-basis:100%}
+.hero{display:flex;justify-content:space-between;align-items:flex-end;gap:20px;flex-wrap:wrap;margin-bottom:26px}
+.hero b{display:block;font-size:64px;font-weight:650;letter-spacing:-.045em;line-height:1;font-variant-numeric:tabular-nums}
+.hero b small{font-size:30px;letter-spacing:-.03em;margin-left:6px;color:var(--mute);font-weight:500}
+.hero .sub{font-size:14.5px;margin-top:10px}
+.disk{display:flex;height:72px;-webkit-mask:repeating-linear-gradient(90deg,#000 0 5px,transparent 5px 9px);mask:repeating-linear-gradient(90deg,#000 0 5px,transparent 5px 9px)}
+.disk i{height:100%;transition:width .5s}
+.disk .u,.key .u{background:var(--used)}
+.disk .c,.key .c{background:var(--accent)}
+.disk .f{flex:1}
+.disk .f,.key .f{background:var(--edge)}
+.key{display:flex;gap:8px 28px;flex-wrap:wrap;margin:16px 0 34px;font-size:13.5px;color:var(--mute)}
+.key span{display:flex;align-items:center;gap:8px}
+.key i{width:9px;height:9px;border-radius:3px}
+.key b{color:var(--ink);font-weight:600;font-variant-numeric:tabular-nums}
+.split{display:grid;grid-template-columns:repeat(auto-fit,minmax(300px,1fr));gap:12px;margin-bottom:22px}
+.split .card{margin:0;padding:16px 12px 12px}
+.split .title{padding:0 8px 8px}
+.share{position:relative;display:flex;align-items:center;gap:12px;width:100%;border:0;background:none;padding:8px 10px;margin-bottom:3px;border-radius:8px;cursor:pointer;text-align:left}
+.share::before{content:"";position:absolute;inset:0 auto 0 0;width:var(--w);border-radius:8px;background:var(--soft);transition:width .4s}
+.share:hover::before{background:var(--hover)}
+.share>*{position:relative}
+.share svg{color:var(--mute)}
+.share .path{white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.treemap{position:relative;height:430px;margin:0 -2px 14px}
+.tm{position:absolute;border:0;background:none;padding:2px;cursor:pointer;text-align:left;font-size:13px;line-height:1.35}
+.tm span{display:block;white-space:nowrap;text-overflow:ellipsis;height:100%;border-radius:10px;padding:10px 12px;overflow:hidden;background:rgba(58,87,240,var(--a));color:var(--ink);transition:box-shadow .12s;font-variant-numeric:tabular-nums}
+.tm.strong span{color:#fff}
+.tm:hover span{box-shadow:inset 0 0 0 2px var(--accent)}
 .tm b{display:block;font-weight:600;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
-.tm.file{cursor:default;opacity:.8}
-.field{display:grid;grid-template-columns:240px minmax(0,1fr);gap:6px 18px;padding:12px 16px;align-items:start}
+.tm.file{cursor:default}
+.field{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.1fr);gap:8px 36px;padding:16px 20px;align-items:center}
+.field>div:last-child{display:flex;justify-content:flex-end}
 .field+.field{border-top:1px solid var(--line)}
-.compare{display:grid;grid-template-columns:repeat(auto-fit,minmax(220px,1fr));gap:12px}
-.compare img{width:100%;max-height:420px;object-fit:contain;background:var(--bar);border-radius:8px}
-.toast{position:fixed;left:50%;transform:translateX(-50%);bottom:76px;background:var(--ink);color:var(--bg);padding:9px 14px;border-radius:10px;font-size:14px;opacity:0;transition:opacity .2s;pointer-events:none;z-index:9}
-.toast.show{opacity:1}
-@media (max-width:820px){.shell{display:block}aside{position:static;height:auto;border-right:0;border-bottom:1px solid var(--line);gap:10px;padding:12px 16px}nav{flex-direction:row;overflow-x:auto}nav button{white-space:nowrap}nav kbd{display:none}.meter{margin:0;padding:0}main{padding:18px 16px 120px}.member,.member.nest,.member.nest2,.explain{padding-left:14px}.member{flex-wrap:wrap}.drawer{left:0;padding:10px 16px}.field{grid-template-columns:1fr}.treemap{height:300px}.hero{font-size:32px}}
+.compare{display:grid;grid-template-columns:repeat(auto-fit,minmax(240px,1fr));gap:16px}
+.compare img{display:block;width:100%;max-height:440px;object-fit:contain;background:var(--raise);border-radius:12px;margin-bottom:8px}
+.toast{position:fixed;left:50%;transform:translate(-50%,8px);bottom:96px;background:var(--btn);color:var(--btn-ink);padding:9px 16px;border-radius:11px;font-weight:500;box-shadow:var(--float);opacity:0;transition:opacity .2s,transform .2s;pointer-events:none;z-index:9}
+.toast.show{opacity:1;transform:translate(-50%,0)}
+[data-tip]{position:relative}
+[data-tip]:hover::after,[data-tip]:focus-visible::after{content:attr(data-tip);position:absolute;bottom:calc(100% + 6px);right:0;background:var(--btn);color:var(--btn-ink);font:500 12px/1 -apple-system,BlinkMacSystemFont,"Segoe UI",sans-serif;padding:7px 9px;border-radius:7px;white-space:nowrap;z-index:6;pointer-events:none}
+@media (max-width:860px){.shell{display:block}aside{position:static;height:auto;border-right:0;border-bottom:1px solid var(--line);gap:14px;padding:14px 16px}nav{flex-direction:row;overflow-x:auto;margin:0 -16px;padding:2px 16px}nav button{white-space:nowrap}nav kbd,.meter{display:none}.foot{position:absolute;top:12px;right:12px;margin:0;padding:0}.foot-row span{display:none}main{padding:24px 16px 130px}.member,.member.nest,.member.nest2,.explain{padding-left:16px}.member{flex-wrap:wrap}.member label{flex-basis:100%}.dock{left:0}.field{grid-template-columns:minmax(0,1fr)}.field>div:last-child{justify-content:flex-start}.treemap{height:320px}.hero b{font-size:48px}.disk{height:52px}.amount{width:84px}}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
 </style>
 </head>
 <body>
 <div class="shell">
 <aside>
-  <div class="brand">TwinSweep<small>Runs only on this computer</small></div>
+  <div class="brand"><img src="/icon.svg" alt="">TwinSweep</div>
   <nav id="tabs" aria-label="Sections"></nav>
-  <div class="meter">
-    <div class="meter-label"><span id="freeText">Checking disk…</span><span id="totalText"></span></div>
-    <div class="track"><div class="fill" id="freeBar" style="width:0"></div></div>
+  <div class="foot">
+    <div class="meter">
+      <div class="meter-label"><span id="freeText">Checking disk…</span><span id="totalText"></span></div>
+      <div class="track"><div class="fill" id="freeBar" style="width:0"></div></div>
+    </div>
+    <div class="foot-row"><span>Runs only on this computer</span><button class="icon" id="themeBtn" aria-label="Switch between light and dark" data-tip="Light or dark"></button></div>
   </div>
 </aside>
 <main id="main"></main>
 </div>
-<div class="drawer" id="drawer"><div><span id="drawerText"></span><button class="primary" id="drawerBtn">Review</button></div></div>
-<dialog id="dlg"><h3 id="dlgTitle"></h3><div id="dlgBody"></div><div class="buttons" id="dlgButtons"></div></dialog>
+<div class="dock" id="drawer"><div><span id="drawerText"></span><button class="primary" id="drawerBtn">Review</button></div></div>
+<dialog id="dlg" aria-labelledby="dlgTitle"><h3 id="dlgTitle"></h3><div id="dlgBody"></div><div class="buttons" id="dlgButtons"></div></dialog>
 <div class="toast" id="toast" role="status"></div>
 <script nonce="__NONCE__">
 const token='__API_TOKEN__';
 const $=id=>document.getElementById(id);
 const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 function human(b){b=Math.max(0,b||0);const u=['B','KB','MB','GB','TB'];let i=0;while(b>=1024&&i<4){b/=1024;i++}return i?b.toFixed(1)+' '+u[i]:b+' B'}
+const ICONS={
+  home:'<path d="M4 11l8-7 8 7v8a1 1 0 0 1-1 1h-4v-6H9v6H5a1 1 0 0 1-1-1z"/>',
+  clean:'<path d="M12 3l1.8 5.2L19 10l-5.2 1.8L12 17l-1.8-5.2L5 10l5.2-1.8zM18.5 16v4M16.5 18h4"/>',
+  dupes:'<rect x="4" y="4" width="11" height="11" rx="2.5"/><path d="M9 18.5A1.5 1.5 0 0 0 10.5 20h7a2.5 2.5 0 0 0 2.5-2.5v-7A1.5 1.5 0 0 0 18.5 9"/>',
+  tidy:'<path d="M4 13l2.5-8h11L20 13v5a1.5 1.5 0 0 1-1.5 1.5h-13A1.5 1.5 0 0 1 4 18zM4 13h4.5l1.5 2.5h4l1.5-2.5H20"/>',
+  map:'<rect x="4" y="4" width="16" height="16" rx="2.5"/><path d="M12.5 4v16M12.5 11H20"/>',
+  history:'<path d="M4.5 9A8 8 0 1 1 4 12.5M4 5v4h4M12 8v4.5l3 2"/>',
+  settings:'<path d="M4 8h8M17 8h3M4 16h3M12 16h8"/><circle cx="14.5" cy="8" r="2.5"/><circle cx="9.5" cy="16" r="2.5"/>',
+  folder:'<path d="M4 7a2 2 0 0 1 2-2h3.5l2 2.5H18a2 2 0 0 1 2 2V17a2 2 0 0 1-2 2H6a2 2 0 0 1-2-2z"/>',
+  other:'<path d="M7 3.5h6.5L18 8v11a1.5 1.5 0 0 1-1.5 1.5h-9A1.5 1.5 0 0 1 6 19V4.5a1 1 0 0 1 1-1zM13 4v4.5h4.5"/>',
+  doc:'<path d="M7 3.5h6.5L18 8v11a1.5 1.5 0 0 1-1.5 1.5h-9A1.5 1.5 0 0 1 6 19V4.5a1 1 0 0 1 1-1zM9 12h6M9 15.5h4"/>',
+  image:'<rect x="4" y="5" width="16" height="14" rx="2.5"/><circle cx="9" cy="10" r="1.5"/><path d="M4.5 17l4.5-3.5 3 2 4-4 4 3.5"/>',
+  video:'<rect x="3.5" y="6" width="12" height="12" rx="2.5"/><path d="M15.5 11l5-3v8l-5-3"/>',
+  audio:'<path d="M9 17V6l9-2v11"/><circle cx="6.8" cy="17" r="2.2"/><circle cx="15.8" cy="15" r="2.2"/>',
+  archive:'<rect x="4" y="4.5" width="16" height="4.5" rx="1.2"/><path d="M5.5 9v9A1.5 1.5 0 0 0 7 19.5h10a1.5 1.5 0 0 0 1.5-1.5V9M10 13h4"/>',
+  drive:'<rect x="4" y="5" width="16" height="14" rx="3"/><path d="M4 14h16M16 16.5h.5"/>',
+  reveal:'<path d="M9 6H6.5A1.5 1.5 0 0 0 5 7.5v10A1.5 1.5 0 0 0 6.5 19h10a1.5 1.5 0 0 0 1.5-1.5V15M13 5h6v6M19 5l-8 8"/>',
+  next:'<path d="M9 6l6 6-6 6"/>',arrow:'<path d="M5 12h14M13 6l6 6-6 6"/>',up:'<path d="M12 19V5M6 11l6-6 6 6"/>',
+  tick:'<path d="M5 12.5l4.5 4.5L19 7.5"/>',plus:'<path d="M12 5v14M5 12h14"/>',close:'<path d="M6 6l12 12M18 6L6 18"/>',
+  undo:'<path d="M9 6L4.5 10.5 9 15M5 10.5h9a5 5 0 0 1 0 10h-3"/>',again:'<path d="M19.5 9A8 8 0 1 0 20 12.5M20 5v4h-4"/>',
+  warn:'<path d="M12 4.5l8.5 14.5h-17zM12 10.5v4M12 16.8v.1"/>',info:'<circle cx="12" cy="12" r="8.5"/><path d="M12 11v5M12 8v.1"/>',
+  lock:'<rect x="5.5" y="11" width="13" height="9" rx="2"/><path d="M8.5 11V8a3.5 3.5 0 0 1 7 0v3"/>',
+  theme:'<circle cx="12" cy="12" r="8"/><path d="M12 4a8 8 0 0 1 0 16z" fill="currentColor"/>'};
+const icon=n=>`<svg class="i" viewBox="0 0 24 24" aria-hidden="true">${ICONS[n]}</svg>`;
+const badge=n=>`<span class="ico">${icon(n)}</span>`;
+const notice=(html,kind='',sign='warn')=>`<div class="notice ${kind}">${icon(sign)}<div>${html}</div></div>`;
+const empty=(sign,html)=>`<div class="card"><div class="empty">${badge(sign)}<div>${html}</div></div></div>`;
 const num=n=>(n||0).toLocaleString();
 const day=ns=>ns?new Date(ns/1e6).toLocaleDateString():'';
 function span(sec){if(!isFinite(sec)||sec<0)return '';if(sec<60)return 'under a minute';const m=Math.round(sec/60);if(m<60)return m+' min';const h=Math.floor(m/60);return h+' h '+(m%60)+' min'}
@@ -150,14 +268,24 @@ const extOf=p=>String(p).split('.').pop().toLowerCase();
 const isMedia=p=>TYPES.image.includes(extOf(p))||TYPES.video.includes(extOf(p));
 function typeOf(p){const e=extOf(p);for(const k in TYPES)if(TYPES[k].includes(e))return k;return 'other'}
 const parentOf=p=>{const s=String(p);const i=Math.max(s.lastIndexOf('/'),s.lastIndexOf('\\'));return i>0?s.slice(0,i):s};
+const nameOf=p=>{const s=String(p);return s.slice(parentOf(s).length+(parentOf(s)===s?0:1))||s};
+const tail=p=>{const s=String(p).split(/(?<=[\\/])/);return s.length>3?'…/'+s.slice(-2).join(''):s.join('')};
+/* The whole path, with the folder quieter than the name. */
+const pathText=p=>{const s=String(p);const at=parentOf(s)===s?0:parentOf(s).length+1;return `<span class="path"><i>${esc(s.slice(0,at))}</i>${esc(s.slice(at))}</span>`};
 const state={tab:'home',disk:null,config:null,volumes:[],rules:null,picked:new Set(),excluded:{},open:new Set(),peeks:{},scan:null,scanning:false,progress:null,rate:null,
   choice:{},dupView:'files',method:'trash',mapLevel:null,mapBusy:false,mapDir:null,mapRoot:'',largest:[],largePick:new Set(),sessions:[],detail:{},lastReport:null,
   roots:[],wantSimilar:false,quick:false,filter:'all',folderFilter:'',search:'',sort:'size',shown:PAGE,tidy:'forgotten',tidyPick:new Set(),stale:false,allExact:false};
 const tabs=[['home','Overview'],['clean','Quick clean'],['dupes','Duplicates'],['tidy','Tidy up'],['map','Space map'],['history','History'],['settings','Settings']];
-function renderTabs(){$('tabs').innerHTML=tabs.map(([k,l],i)=>`<button class="${state.tab===k?'on':''}" data-tab="${k}" ${state.tab===k?'aria-current="page"':''}>${l}<kbd>${i+1}</kbd></button>`).join('')}
-function go(k){if(k!==state.tab)state.lastReport=null;state.tab=k;render();if(k==='history')loadSessions();if(k==='map')loadMap();if(k==='settings'||k==='home')loadDisk().then(render).catch(()=>{});window.scrollTo(0,0)}
+function renderTabs(){$('tabs').innerHTML=tabs.map(([k,l],i)=>`<button class="${state.tab===k?'on':''}" data-tab="${k}" ${state.tab===k?'aria-current="page"':''}>${icon(k)}${l}<kbd>${i+1}</kbd></button>`).join('')}
+function go(k){if(k!==state.tab)state.lastReport=null;state.tab=k;render();$('main').classList.remove('enter');void $('main').offsetWidth;$('main').classList.add('enter');if(k==='history')loadSessions();if(k==='map')loadMap();if(k==='settings'||k==='home')loadDisk().then(render).catch(()=>{});window.scrollTo(0,0)}
 $('tabs').onclick=e=>{const t=e.target.closest('[data-tab]');if(t)go(t.dataset.tab)};
 function applyTheme(t){if(t==='auto')document.documentElement.removeAttribute('data-theme');else document.documentElement.dataset.theme=t}
+$('themeBtn').innerHTML=icon('theme');
+$('themeBtn').onclick=()=>{
+  const now=document.documentElement.dataset.theme||(matchMedia('(prefers-color-scheme:dark)').matches?'dark':'light');
+  const theme=now==='dark'?'light':'dark';applyTheme(theme);if($('cfgTheme'))$('cfgTheme').value=theme;
+  if(state.config)saveConfig({theme}).catch(e=>alertBox(e.message));
+};
 async function loadDisk(){
   const d=await api('/api/status');state.disk=d;
   $('freeText').innerHTML=`<b>${human(d.free)}</b> free`;
@@ -175,12 +303,12 @@ async function saveConfig(change,note){
 }
 function banners(){
   const d=state.disk;let h='';if(!d)return h;
-  if(d.fda===false)h+=`<div class="notice">Full Disk Access is off, so the Trash, Mail and Messages can't be measured. To include them, add your terminal in System Settings &gt; Privacy &amp; Security &gt; Full Disk Access, then restart TwinSweep.</div>`;
-  if(d.snapshots>0)h+=`<div class="notice">${d.snapshots} Time Machine snapshot(s) exist. Space from deleted files may not come back until they expire.</div>`;
+  if(d.fda===false)h+=notice(`Full Disk Access is off, so the Trash, Mail and Messages can't be measured. To include them, add your terminal in System Settings &gt; Privacy &amp; Security &gt; Full Disk Access, then restart TwinSweep.`);
+  if(d.snapshots>0)h+=notice(`${d.snapshots} Time Machine snapshot(s) exist. Space from deleted files may not come back until they expire.`);
   return h;
 }
 const revealName=()=>state.disk?.platform==='windows'?'Show in Explorer':'Show in Finder';
-const reveal=p=>`<button class="link" data-reveal="${esc(p)}">${revealName()}</button>`;
+const reveal=p=>`<button class="icon" data-reveal="${esc(p)}" aria-label="${revealName()}" data-tip="${revealName()}">${icon('reveal')}</button>`;
 const heading=(title,lead)=>`<h1>${esc(title)}</h1><p class="lead">${esc(lead)}</p>`;
 
 /* Overview */
@@ -189,26 +317,30 @@ function renderHome(){
   const d=state.disk;const s=state.scan;let h=banners();
   const ready=state.rules?state.rules.filter(v=>v.actionable&&!v.blocked&&v.rating==='safe').reduce((a,v)=>a+v.bytes,0):null;
   const dup=s?s.reclaim_files+s.reclaim_folders:null;
-  h+=`<div class="card"><div class="pad"><div class="sub">Free space on this computer</div><div class="hero">${d?human(d.free):'…'}</div>
-    <div class="bar big"><i style="width:${d?((1-d.free/d.total)*100).toFixed(1):0}%"></i></div>
-    <div class="sub" style="margin-top:6px">${d?`${human(d.total-d.free)} used of ${human(d.total)}`:''}${d&&d.freed_ever?` · ${human(d.freed_ever)} freed by TwinSweep so far`:''}</div></div></div>`;
+  const used=d?d.total-d.free:0;const clear=Math.min(ready||0,used);const part=b=>d?(b/d.total*100).toFixed(2)+'%':'0%';
+  const [free,unit]=d?human(d.free).split(' '):['…',''];
+  h+=`<div class="hero"><div><h1 class="sub">Free space on this computer</h1><b>${free}<small>${unit}</small></b>
+    <div class="sub">${d?`of ${human(d.total)}`:''}${d&&d.freed_ever?` · ${human(d.freed_ever)} freed by TwinSweep so far`:''}</div></div>
+    ${ready?`<button class="primary" data-goto="clean">${icon('clean')}Clear ${human(ready)} of safe caches</button>`:''}</div>
+    <div class="disk" role="img" aria-label="${d?`${human(used)} used, ${human(clear)} of it safe to clear, ${human(d.free)} free`:'Checking disk'}"><i class="u" style="width:${part(used-clear)}"></i><i class="c" style="width:${part(clear)}"></i><i class="f"></i></div>
+    <div class="key"><span><i class="u"></i>Used <b>${human(used)}</b></span><span><i class="c"></i>Of that, safe to clear <b>${ready==null?'measuring…':human(ready)}</b></span><span><i class="f"></i>Free <b>${d?human(d.free):'…'}</b></span></div>`;
+  const tile=(go,name,value,note)=>`<button class="tile" data-goto="${go}"><span class="top">${badge(go)}${icon('arrow')}</span><span class="name">${name}</span><b class="${/^\d/.test(value)?'':'none'}">${value}</b><span class="sub">${note}</span></button>`;
   h+=`<h2>Where to start</h2><div class="tiles">
-    <button class="tile" data-goto="clean"><span class="sub">Quick clean</span><b>${ready==null?'Measuring…':human(ready)}</b><span class="sub">Safe caches that rebuild themselves</span></button>
-    <button class="tile" data-goto="dupes"><span class="sub">Duplicates</span><b>${dup==null?'Not scanned':human(dup)}</b><span class="sub">${dup==null?'Find exact copies and look-alikes':`${num(s.file_groups)} file and ${num(s.folder_groups)} folder groups`}</span></button>
-    <button class="tile" data-goto="tidy"><span class="sub">Tidy up</span><b>${s?num(tidyCount()):'Not scanned'}</b><span class="sub">Empty items, leftovers, forgotten big files</span></button>
-    <button class="tile" data-goto="map"><span class="sub">Space map</span><b>${state.mapLevel?human(state.mapLevel.bytes):'Not measured'}</b><span class="sub">See what fills your disk</span></button></div>`;
-  if(state.volumes.length)h+=`<h2>Drives</h2><div class="card">${state.volumes.map(v=>`<div class="row"><div class="grow"><div class="title">${esc(v.name)}</div><div class="sub">${human(v.free)} free of ${human(v.total)}</div><div class="bar"><i style="width:${((1-v.free/(v.total||1))*100).toFixed(1)}%"></i></div></div><span class="actions"><button class="ghost" data-scan-drive="${esc(v.path)}">Find duplicates</button><button class="ghost" data-map-drive="${esc(v.path)}">Map it</button></span></div>`).join('')}</div>`;
-  h+=`<div class="notice plain" style="margin-top:14px">Private by design: TwinSweep makes no network connections of its own, sends no telemetry and uses no AI. Scanning only reads, and nothing changes until you review and confirm.</div>`;
+    ${tile('clean','Quick clean',ready==null?'Measuring…':human(ready),'Safe caches that rebuild themselves')}
+    ${tile('dupes','Duplicates',dup==null?'Not scanned':human(dup),dup==null?'Find exact copies and look-alikes':`${num(s.file_groups)} file and ${num(s.folder_groups)} folder groups`)}
+    ${tile('tidy','Tidy up',s?num(tidyCount()):'Not scanned','Empty items, leftovers, forgotten big files')}
+    ${tile('map','Space map',state.mapLevel?human(state.mapLevel.bytes):'Not measured','See what fills your disk')}</div>`;
+  if(state.volumes.length)h+=`<h2>Drives</h2><div class="card">${state.volumes.map(v=>`<div class="row mid">${badge('drive')}<div class="grow"><div class="title">${esc(v.name)}</div><div class="sub">${human(v.free)} free of ${human(v.total)}</div></div><span class="actions"><button class="ghost" data-scan-drive="${esc(v.path)}">Find duplicates</button><button class="ghost" data-map-drive="${esc(v.path)}">Map it</button></span></div>`).join('')}</div>`;
+  h+=notice('Private by design: TwinSweep makes no network connections of its own, sends no telemetry and uses no AI. Scanning only reads, and nothing changes until you review and confirm.','plain','lock');
   return h;
 }
-
 /* Quick clean */
 async function loadRules(){
   const r=await api('/api/rules');
   if(r.rules){state.rules=r.rules;
     if(!state.seeded){state.seeded=true;for(const v of r.rules)if(v.rating==='safe'&&v.actionable&&!v.blocked&&v.bytes>0)state.picked.add(v.id)}
-    render()}
-  else{render();setTimeout(()=>loadRules().catch(()=>{}),800)}
+    refresh('home','clean')}
+  else{refresh('home','clean');setTimeout(()=>loadRules().catch(()=>{}),800)}
 }
 const excl=id=>state.excluded[id]||(state.excluded[id]=new Set());
 const ruleBytes=v=>v.preview?v.preview.bytes:v.items.filter(i=>!excl(v.id).has(i.path)).reduce((a,i)=>a+i.bytes,0);
@@ -234,45 +366,46 @@ function previewRows(p){
   if(more)h+=`<div class="member nest"><span class="sub">and ${more} more</span></div>`;
   return h;
 }
-function ruleRow(v){
+function ruleRow(v,max){
   const can=v.actionable&&!v.blocked;
   const tag=v.rating==='safe'?'<span class="tag">Safe</span>':v.rating==='confirm'?'<span class="tag check">Check first</span>':'<span class="tag info">Your call</span>';
   const open=state.open.has('rule|'+v.id);
   const count=v.preview?v.preview.lines.length+v.preview.hidden:v.items.length;
   const noun=v.preview?(count===1?'item':'items'):(count===1?'place':'places');
-  let h=`<div class="row"><input type="checkbox" data-pick="${esc(v.id)}" aria-label="${esc(v.title)}" ${state.picked.has(v.id)?'checked':''} ${can?'':'disabled'}>
+  let h=`<div class="rule"><div class="row"><input type="checkbox" data-pick="${esc(v.id)}" aria-label="${esc(v.title)}" ${state.picked.has(v.id)?'checked':''} ${can?'':'disabled'}>
     <div class="grow"><div class="title">${esc(v.title)}${tag}</div>
     <div class="sub">${esc(v.regenerates||v.advice)}</div>
     ${v.blocked?`<div class="sub" style="color:var(--warn)">${esc(v.blocked)}</div>`:''}
-    <button class="link" data-toggle="${esc(v.id)}">${open?'Hide details':`See exactly what goes (${count} ${noun})`}</button></div>
-    <div class="size">${human(can?ruleBytes(v):v.bytes)}</div></div>`;
+    <button class="link ${open?'open':''}" data-toggle="${esc(v.id)}" aria-expanded="${open}">${open?'Hide details':`See exactly what goes (${count} ${noun})`}${icon('next')}</button></div>
+    <div class="amount"><div class="size">${human(can?ruleBytes(v):v.bytes)}</div><div class="bar"><i style="width:${(v.bytes/max*100).toFixed(1)}%"></i></div></div></div>`;
   if(open){
-    h+=`<div class="explain sub"><b>Removes:</b> ${esc(v.removes)}${v.command?`<br><b>Command:</b> <span class="path">${esc(v.command)}</span>`:''}</div>`;
+    h+=`<div class="nest-list"><div class="explain sub"><b>Removes:</b> ${esc(v.removes)}${v.command?`<br><b>Command:</b> <span class="path">${esc(v.command)}</span>`:''}</div>`;
     if(v.preview)h+=previewRows(v.preview);
     h+=v.items.slice(0,200).map(i=>{
       const off=excl(v.id).has(i.path);
       const box=v.selectable&&can?`<input type="checkbox" data-item="${esc(i.path)}" data-rule="${esc(v.id)}" aria-label="Include this" ${off?'':'checked'}>`:'';
-      return `<div class="member"><label>${box}<span class="grow path">${esc(i.path)}</span></label>
+      return `<div class="member ${box?'':'nest'}"><label>${box}<span class="grow">${pathText(i.path)}</span></label>
         <span class="actions"><button class="link" data-peek="${esc(i.path)}" data-rule="${esc(v.id)}">${state.open.has(v.id+'|'+i.path)?'Hide':'Look inside'}</button>${reveal(i.path)}<span class="size">${human(i.bytes)}</span></span></div>${peekRows(v.id,i.path,0)}`;
     }).join('');
     if(v.items.length>200)h+=`<div class="member"><span class="sub">and ${v.items.length-200} more, included when this item is selected</span></div>`;
-    h+='<div style="height:8px"></div>';
+    h+='</div>';
   }
-  return h;
+  return h+'</div>';
 }
 function renderClean(){
   let h=heading('Quick clean','Named caches and leftovers. Open any item to see the exact folders and files before anything goes.')+banners();
-  if(!state.rules)return h+'<div class="card"><div class="empty">Measuring what can be cleared…</div></div>';
+  if(!state.rules)return h+empty('clean','Measuring what can be cleared…');
   const visible=state.rules.filter(v=>v.bytes>0);
   const groups=[...new Set(visible.map(v=>v.group))];
   const ready=visible.filter(v=>v.actionable&&!v.blocked).reduce((a,v)=>a+v.bytes,0);
   if(state.lastReport)h+=reportHtml(state.lastReport);
-  h+=`<div class="controls"><span class="sub grow">${human(ready)} can be cleared. Sizes are estimates; the amount freed is measured afterwards.</span>
-    <button class="ghost" id="pickAll">Select all safe</button><button class="ghost" id="pickNone">Clear</button><button class="ghost" id="refresh">Measure again</button></div>`;
-  if(!visible.length)h+='<div class="card"><div class="empty">Nothing to clear right now.</div></div>';
+  h+=`<div class="controls"><span class="sub grow"><b>${human(ready)}</b> can be cleared. Sizes are estimates; the amount freed is measured afterwards.</span>
+    <button class="ghost" id="pickAll">Select all safe</button><button class="ghost" id="pickNone">Select none</button><button class="ghost" id="refresh">${icon('again')}Measure again</button></div>`;
+  const max=Math.max(1,...visible.map(v=>v.bytes));
+  if(!visible.length)h+=empty('tick','Nothing to clear right now.');
   for(const g of groups){
     const rows=visible.filter(v=>v.group===g).sort((a,b)=>b.bytes-a.bytes);
-    h+=`<h2>${esc(g)}</h2><div class="card">${rows.map(ruleRow).join('<div style="border-top:1px solid var(--line)"></div>')}</div>`;
+    h+=`<h2>${esc(g)}<span>${human(rows.reduce((a,v)=>a+v.bytes,0))}</span></h2><div class="card">${rows.map(v=>ruleRow(v,max)).join('')}</div>`;
   }
   return h;
 }
@@ -297,9 +430,10 @@ function memberRows(kind,g){
     const keep=c.keeper===i;
     const thumb=kind!=='folder'&&isMedia(m.path)?`<img class="thumb" loading="lazy" alt="Preview" data-big="${kind}" data-g="${g.id}" data-m="${i}" src="/api/thumb?kind=${kind}&g=${g.id}&m=${i}">`:'';
     const facts=kind==='media'?`${m.duration?`${Math.round(m.duration)}s`:`${m.width}×${m.height}`} · ${human(m.stamp.size)} · ${day(m.stamp.mtime_ns)}`:kind==='file'?day(m.stamp.mtime_ns):'';
-    return `<div class="member"><label><input type="checkbox" data-kind="${kind}" data-g="${g.id}" data-m="${i}" aria-label="Remove this copy" ${c.remove.has(i)?'checked':''} ${keep||!canRemove(kind,m)?'disabled':''}>${thumb}
-      <span class="grow"><span class="path">${esc(m.path)}</span><br><span class="sub">${esc(facts)}${m.note?` ${facts?'· ':''}${esc(m.note)}`:''}</span></span></label>
-      <span class="actions"><button class="link" data-prefer="${esc(parentOf(m.path))}">Prefer this folder</button>${reveal(m.path)}${keep?'<span class="keep">Keep</span>':`<button class="link" data-keep="${i}" data-kind="${kind}" data-g="${g.id}">Keep this</button>`}</span></div>`;
+    const mark=keep?`<span class="tick">${icon('tick')}</span>`:`<input type="checkbox" data-kind="${kind}" data-g="${g.id}" data-m="${i}" aria-label="Remove this copy" ${c.remove.has(i)?'checked':''} ${canRemove(kind,m)?'':'disabled'}>`;
+    return `<div class="member ${keep?'kept':''}"><label class="${keep?'fixed':''}">${mark}${thumb}
+      <span class="grow">${pathText(m.path)}<br><span class="sub">${esc(facts)}${m.note?` ${facts?'· ':''}${esc(m.note)}`:''}</span></span></label>
+      <span class="actions">${keep?'<span class="keep">Keep</span>':`<button class="small" data-keep="${i}" data-kind="${kind}" data-g="${g.id}">Keep this</button>`}<button class="small" data-prefer="${esc(parentOf(m.path))}">Prefer this folder</button>${reveal(m.path)}</span></div>`;
   }).join('');
 }
 const range=g=>g.reclaim_min<g.reclaim?`${human(g.reclaim_min)} to ${human(g.reclaim)}`:human(g.reclaim);
@@ -352,66 +486,77 @@ function insights(){
   const placeRows=Object.entries(places).sort((a,b)=>b[1]-a[1]).slice(0,6);
   if(!typeRows.length)return '';
   const maxT=typeRows[0][1],maxP=placeRows[0]?.[1]||1;
-  return `<div class="split"><div class="card"><div class="row"><div class="grow"><div class="title">By type</div>${typeRows.map(([k,v])=>`<div class="clickable" data-type="${k}" style="padding:5px 0"><div class="controls" style="margin:0;justify-content:space-between"><span class="sub">${TYPE_NAMES[k]}</span><span class="size">${human(v)}</span></div><div class="bar"><i style="width:${(v/maxT*100).toFixed(1)}%"></i></div></div>`).join('')}</div></div></div>
-    <div class="card"><div class="row"><div class="grow"><div class="title">Where the extra copies are</div>${placeRows.map(([p,v])=>`<div class="clickable" data-folder="${esc(p)}" style="padding:5px 0"><div class="controls" style="margin:0;justify-content:space-between;flex-wrap:nowrap"><span class="path sub grow">${esc(p)}</span><span class="size">${human(v)}</span></div><div class="bar"><i style="width:${(v/maxP*100).toFixed(1)}%"></i></div></div>`).join('')}</div></div></div></div>`;
+  const share=(data,sign,label,v,max)=>`<button class="share" ${data} style="--w:${(v/max*100).toFixed(1)}%">${icon(sign)}<span class="grow">${label}</span><span class="size">${human(v)}</span></button>`;
+  return `<div class="split"><div class="card"><div class="title">By type</div>${typeRows.map(([k,v])=>share(`data-type="${k}"`,k,TYPE_NAMES[k],v,maxT)).join('')}</div>
+    <div class="card"><div class="title">Where the extra copies are</div>${placeRows.map(([p,v])=>share(`data-folder="${esc(p)}" title="${esc(p)}"`,'folder',esc(tail(p)),v,maxP)).join('')}</div></div>`;
 }
 function renderList(){
   const s=state.scan;const view=state.dupView;let h='';
   if(view==='similar'){
-    h+='<div class="sub" style="margin-bottom:10px">Folders that mostly overlap. Open them and compare; nothing here is selected for removal.</div>';
-    if(!s.similar.length)h+='<div class="card"><div class="empty">No similar folders found.</div></div>';
-    for(const x of s.similar)h+=`<div class="card"><div class="row"><div class="grow"><div class="title">${(x.containment*100).toFixed(0)}% of the smaller folder is shared</div><div class="path">${esc(x.a)}</div><div class="path">${esc(x.b)}</div></div><span class="actions">${reveal(x.a)}<span class="size">${human(x.shared)}</span></span></div></div>`;
+    h+=notice('Folders that mostly overlap. Open them and compare; nothing here is selected for removal.','plain','info');
+    if(!s.similar.length)h+=empty('folder','No similar folders found.');
+    for(const x of s.similar)h+=`<div class="card"><div class="row mid">${badge('folder')}<div class="grow"><div class="title">${(x.containment*100).toFixed(0)}% of the smaller folder is shared</div><div>${pathText(x.a)}</div><div>${pathText(x.b)}</div></div><span class="actions">${reveal(x.a)}<span class="size">${human(x.shared)}</span></span></div></div>`;
     return h;
   }
   const groups=visibleGroups();
-  if(view==='files')h+='<div class="notice plain">These are exact copies: every byte matches, whatever the file is called. The contents are compared again, byte by byte, just before anything is removed.</div>';
-  if(view==='media')h+='<div class="notice plain">These look the same but are not exact copies, such as a resized photo or a re-exported video. This is a visual judgment, so look at each one. Nothing here is selected for you, and removed items always go to the Trash.</div>';
-  if(!groups.length)h+='<div class="card"><div class="empty">Nothing to show here.</div></div>';
+  if(view==='files')h+=notice('These are exact copies: every byte matches, whatever the file is called. The contents are compared again, byte by byte, just before anything is removed.','plain','info');
+  if(view==='media')h+=notice('These look the same but are not exact copies, such as a resized photo or a re-exported video. This is a visual judgment, so look at each one. Nothing here is selected for you, and removed items always go to the Trash.','plain','info');
+  if(!groups.length)h+=empty('dupes','Nothing to show here.');
+  const card=(kind,g,sign,tag,sub,right)=>`<div class="card group"><div class="row mid">${badge(sign)}<div class="grow"><div class="title">${esc(nameOf(g.members[0].path))}${tag}</div><div class="sub">${sub}</div></div>${right}</div>${memberRows(kind,g)}</div>`;
   for(const g of groups.slice(0,state.shown)){
-    if(view==='folders')h+=`<div class="card"><div class="row"><div class="grow"><div class="title">${num(g.files)} files${g.kind==='identical'?'<span class="tag">Identical</span>':'<span class="tag check">Same files, different names</span>'}</div>
-      ${g.notes.map(n=>`<div class="sub">${esc(n)}</div>`).join('')}</div><div class="size">${range(g)}</div></div>${memberRows('folder',g)}<div style="height:8px"></div></div>`;
-    else if(view==='media')h+=`<div class="card"><div class="row"><div class="grow"><div class="title">${g.members.length} ${esc(g.kind)} look alike<span class="tag check">Check by eye</span></div></div><span class="actions"><button class="link" data-compare="${g.id}">Compare</button><span class="size">up to ${human(g.reclaim)}</span></span></div>${memberRows('media',g)}<div style="height:8px"></div></div>`;
-    else h+=`<div class="card"><div class="row"><div class="grow"><div class="title">${g.members.length} copies, ${human(g.size)} each${g.already_shared?'<span class="tag info">Already sharing space</span>':''}</div>
-      ${g.already_shared?'<div class="sub">These copies already share their blocks, so removing one frees nothing.</div>':''}</div><div class="size">${g.already_shared?'0 B':range(g)}</div></div>${memberRows('file',g)}<div style="height:8px"></div></div>`;
+    const n=g.members.length;
+    if(view==='folders')h+=card('folder',g,'folder',g.kind==='identical'?'<span class="tag">Identical</span>':'<span class="tag check">Same files, different names</span>',
+      [`${n} copies, ${num(g.files)} files each`,...g.notes.map(esc)].join('<br>'),`<div class="size">${range(g)}</div>`);
+    else if(view==='media')h+=card('media',g,typeOf(g.members[0].path),'<span class="tag check">Check by eye</span>',`${n} ${esc(g.kind)} look alike`,`<span class="actions"><button class="ghost" data-compare="${g.id}">Compare</button><span class="size">up to ${human(g.reclaim)}</span></span>`);
+    else h+=card('file',g,typeOf(g.members[0].path),g.already_shared?'<span class="tag info">Already sharing space</span>':'',
+      `${n} copies, ${human(g.size)} each${g.already_shared?'. They already share their blocks, so removing one frees nothing.':''}`,`<div class="size">${g.already_shared?'0 B':range(g)}</div>`);
   }
   if(groups.length>state.shown)h+=`<div class="controls"><button class="ghost" id="more">Show ${Math.min(PAGE,groups.length-state.shown)} more of ${num(groups.length)}</button></div>`;
   return h;
 }
 function scanSetup(){
   const mac=state.disk&&state.disk.platform==='macos';
-  return `<div class="card"><div class="pad"><div class="title" style="margin-bottom:8px">Folders to compare</div>
-    <div class="chips">${state.roots.map((r,i)=>`<span class="chip">${esc(r)}<button data-drop-root="${i}" aria-label="Remove ${esc(r)}">×</button></span>`).join('')||'<span class="sub">Add a folder or a drive.</span>'}</div>
+  const option=(id,on,title,note)=>`<label class="check-label"><input type="checkbox" class="switch" id="${id}" ${on?'checked':''}><span>${title}<br><span class="sub">${note}</span></span></label>`;
+  return `<div class="card"><div class="pad"><div class="title" style="margin-bottom:12px">Folders to compare</div>
+    <div class="chips">${state.roots.map((r,i)=>`<span class="chip">${icon('folder')}${esc(r)}<button data-drop-root="${i}" aria-label="Remove ${esc(r)}">${icon('close')}</button></span>`).join('')||'<span class="sub">Add a folder or a drive.</span>'}</div>
     <div class="controls"><input type="text" id="rootBox" class="grow" placeholder="Type a folder path" aria-label="Folder path">
-      <button class="ghost" id="addRoot">Add</button>${mac?'<button class="ghost" id="chooseRoot">Choose…</button>':''}
+      <button class="ghost" id="addRoot">${icon('plus')}Add</button>${mac?`<button class="ghost" id="chooseRoot">${icon('folder')}Choose…</button>`:''}
       ${state.volumes.length>1?`<select id="addDrive" aria-label="Add a drive"><option value="">Add a drive…</option>${state.volumes.filter(v=>v.name!=='This Mac').map(v=>`<option value="${esc(v.path)}">${esc(v.name)}</option>`).join('')}</select>`:''}</div>
-    <div class="controls">${mac?`<label class="check-label"><input type="checkbox" id="wantSimilar" ${state.wantSimilar?'checked':''}>Look-alike photos and videos</label>`:''}
-      <label class="check-label"><input type="checkbox" id="quick" ${state.quick?'checked':''}>Quick mode for huge drives (big files only, no folder matching)</label></div>
-    <button class="primary" id="scan" ${state.scanning||!state.roots.length?'disabled':''}>Find duplicates</button></div></div>`;
+    <div class="controls" style="gap:16px 34px;margin:20px 0 0">${mac?option('wantSimilar',state.wantSimilar,'Look-alike photos and videos','Resized or re-exported versions'):''}
+      ${option('quick',state.quick,'Quick mode for huge drives','Big files only, no folder matching')}<span class="grow"></span>
+    <button class="primary" id="scan" ${state.scanning||!state.roots.length?'disabled':''}>${icon('dupes')}Find duplicates</button></div></div></div>`;
+}
+function progressFacts(){
+  const p=state.progress||{};const eta=state.rate>0&&p.to_hash?(p.to_hash-p.settled)/state.rate:NaN;
+  return {stage:p.stage||'Starting',width:(p.to_hash?Math.min(100,p.settled/p.to_hash*100):0).toFixed(1)+'%',wait:!p.to_hash,
+    text:`${num(p.files)} files in ${num(p.dirs)} folders · ${human(p.bytes)} found · ${human(p.hashed)} read${p.cache_hits?` · ${num(p.cache_hits)} remembered`:''}${state.rate>0?` · ${human(state.rate)}/s`:''}${span(eta)?` · ${eta<60?'':'about '}${span(eta)} left`:''}`};
 }
 function progressCard(){
-  const p=state.progress||{};const pct=p.to_hash?Math.min(100,p.settled/p.to_hash*100):0;
-  const eta=state.rate>0&&p.to_hash?(p.to_hash-p.settled)/state.rate:NaN;
-  return `<div class="card"><div class="row"><div class="grow"><div class="title">${esc(p.stage||'Starting')}</div>
-    <div class="sub">${num(p.files)} files in ${num(p.dirs)} folders · ${human(p.bytes)} found · ${human(p.hashed)} read${p.cache_hits?` · ${num(p.cache_hits)} remembered`:''}${state.rate>0?` · ${human(state.rate)}/s`:''}${span(eta)?` · about ${span(eta)} left`:''}</div>
-    <div class="bar big"><i style="width:${pct.toFixed(1)}%"></i></div><div class="sub" style="margin-top:6px">Stopping keeps finished work: the next scan picks up from it.</div></div><button class="ghost" id="cancel">Stop</button></div></div>`;
+  const f=progressFacts();
+  return `<div class="card"><div class="pad"><div class="row mid" style="padding:0">${badge('dupes')}<div class="grow"><div class="title" id="scanStage">${esc(f.stage)}</div><div class="sub" id="scanText">${esc(f.text)}</div></div><button class="ghost" id="cancel">Stop</button></div>
+    <div class="bar big ${f.wait?'wait':''}" id="scanBar"><i style="width:${f.width}"></i></div><div class="sub">Stopping keeps finished work: the next scan picks up from it.</div></div></div>`;
+}
+/* Update in place, so the Stop button is never swapped out under a click. */
+function showProgress(){
+  if(!$('scanBar'))return render();
+  const f=progressFacts();$('scanStage').textContent=f.stage;$('scanText').textContent=f.text;
+  $('scanBar').className='bar big'+(f.wait?' wait':'');$('scanBar').firstElementChild.style.width=f.width;
 }
 function renderDupes(){
   const s=state.scan;let h=heading('Duplicates','Find exact copies of files and folders, plus photos and videos that look alike.')+banners();
   if(state.lastReport)h+=reportHtml(state.lastReport);
   if(state.scanning)return h+progressCard();
   h+=scanSetup();
-  if(state.stale)h+='<div class="notice">Files have changed, so run the scan again to see what is left. Saved hashes make this much faster.</div>';
+  if(state.stale)h+=notice('Files have changed, so run the scan again to see what is left. Saved hashes make this much faster.');
   if(!s)return h;
   const st=s.stats;
-  if(!s.complete)h+='<div class="notice">This scan was stopped or some files could not be read, so results are partial. Anything listed is still proven.</div>';
-  if(s.finished_at)h+=`<div class="sub" style="margin:10px 0 2px">Scanned ${new Date(s.finished_at*1000).toLocaleString()}</div>`;
-  h+=`<div class="sub" style="margin-bottom:10px">${num(st.files)} files checked in ${span(st.seconds)||st.seconds.toFixed(0)+'s'}, reading ${human(st.hashed_bytes)}.${st.cache_hits?` ${num(st.cache_hits)} remembered from before.`:''}${st.cloud_only?` ${num(st.cloud_only)} cloud-only files left alone.`:''}${st.rebuildable_trees?` ${num(st.rebuildable_trees)} rebuildable folders skipped.`:''}${st.folders_compared===false?' Folder matching was off.':''}</div>`;
-  h+=`<div class="tiles"><div class="tile"><span class="sub">Could free</span><b>${human(s.reclaim_files+s.reclaim_folders)}</b></div><div class="tile"><span class="sub">Exact files</span><b>${num(s.file_groups)}</b></div><div class="tile"><span class="sub">Exact folders</span><b>${num(s.folder_groups)}</b></div><div class="tile"><span class="sub">Look-alikes</span><b>${num(s.media.length)}</b></div></div>`;
+  if(!s.complete)h+=notice('This scan was stopped or some files could not be read, so results are partial. Anything listed is still proven.');
+  h+=`<div class="found"><b>${human(s.reclaim_files+s.reclaim_folders)}</b><span>could be freed</span><span class="sub">${s.finished_at?`Scanned ${new Date(s.finished_at*1000).toLocaleString()}. `:''}${num(st.files)} files checked in ${span(st.seconds)||st.seconds.toFixed(0)+'s'}, reading ${human(st.hashed_bytes)}.${st.cache_hits?` ${num(st.cache_hits)} remembered from before.`:''}${st.cloud_only?` ${num(st.cloud_only)} cloud-only files left alone.`:''}${st.rebuildable_trees?` ${num(st.rebuildable_trees)} rebuildable folders skipped.`:''}${st.folders_compared===false?' Folder matching was off.':''}</span></div>`;
   h+=insights();
   const counts={files:s.file_groups,folders:s.folder_groups,media:s.media.length,similar:s.similar.length};
-  h+=`<div class="controls"><span class="seg" id="views">${[['files','Exact files'],['folders','Exact folders'],['media','Look-alikes'],['similar','Similar folders']].map(([k,l])=>`<button class="${state.dupView===k?'on':''}" data-view="${k}">${l} (${num(counts[k])})</button>`).join('')}</span>
+  h+=`<div class="controls"><span class="seg" id="views">${[['files','Exact files'],['folders','Exact folders'],['media','Look-alikes'],['similar','Similar folders']].map(([k,l])=>`<button class="${state.dupView===k?'on':''}" data-view="${k}">${l}<small>${num(counts[k])}</small></button>`).join('')}</span>
     <span class="grow"></span><button class="ghost" data-export="csv">Export CSV</button><button class="ghost" data-export="json">Export JSON</button></div>`;
-  if(state.folderFilter)h+=`<div class="chips"><span class="chip">${esc(state.folderFilter)}<button id="clearFolder" aria-label="Stop filtering by folder">×</button></span></div>`;
+  if(state.folderFilter)h+=`<div class="chips"><span class="chip">${icon('folder')}${esc(state.folderFilter)}<button id="clearFolder" aria-label="Stop filtering by folder">${icon('close')}</button></span></div>`;
   if(state.dupView!=='similar'){
     h+=`<div class="controls"><input type="search" id="search" placeholder="Search paths" aria-label="Search paths" value="${esc(state.search)}">
       ${state.dupView==='files'?`<select id="filter" aria-label="File type">${[['all','All types'],['image','Photos'],['video','Videos'],['audio','Audio'],['doc','Documents'],['archive','Archives'],['other','Other']].map(([k,l])=>`<option value="${k}" ${state.filter===k?'selected':''}>${l}</option>`).join('')}</select>`:''}
@@ -420,7 +565,7 @@ function renderDupes(){
       <button class="ghost" id="clearAll">Clear selection</button></div>`;
   }
   const hidden=(s.file_groups-s.files.length)+(s.folder_groups-s.folders.length);
-  if(hidden>0)h+=`<div class="notice">Showing the biggest ${num(s.files.length)} groups. ${num(hidden)} smaller groups are not listed. <button class="link" id="allExact">Review all with recommended copies</button></div>`;
+  if(hidden>0)h+=notice(`Showing the biggest ${num(s.files.length)} groups. ${num(hidden)} smaller groups are not listed. <button class="link" id="allExact">Review all with recommended copies</button>`,'plain','info');
   h+=`<div id="list">${renderList()}</div>`;
   if(s.skipped.length)h+=`<details><summary>Left out of this scan</summary>${s.skipped.map(k=>`<div class="sub" style="padding:2px 14px">${num(k.count)} × ${esc(k.reason)}</div>`).join('')}</details>`;
   return h;
@@ -432,12 +577,12 @@ function renderTidy(){
   let h=heading('Tidy up','Small clutter and forgotten files found during the last duplicate scan. Nothing is selected for you, and everything goes to the Trash.')+banners();
   if(state.lastReport)h+=reportHtml(state.lastReport);
   const x=state.scan?.extras;
-  if(!x)return h+'<div class="card"><div class="empty">Run a duplicate scan first. These finds come from the same pass.<br><br><button class="primary" data-goto="dupes">Go to Duplicates</button></div></div>';
-  h+=`<div class="controls"><span class="seg">${TIDY.map(([k,l])=>`<button class="${state.tidy===k?'on':''}" data-tidy="${k}">${l} (${num(x[k].length)})</button>`).join('')}</span></div>`;
+  if(!x)return h+empty('tidy','Run a duplicate scan first. These finds come from the same pass.<br><br><button class="primary" data-goto="dupes">Go to Duplicates</button>');
+  h+=`<div class="controls"><span class="seg">${TIDY.map(([k,l])=>`<button class="${state.tidy===k?'on':''}" data-tidy="${k}">${l}<small>${num(x[k].length)}</small></button>`).join('')}</span></div>`;
   const [,,note]=TIDY.find(t=>t[0]===state.tidy);const list=x[state.tidy];
-  h+=`<div class="controls"><span class="sub grow">${esc(note)}</span>${list.length?'<button class="ghost" id="tidyAll">Select all</button><button class="ghost" id="tidyNone">Clear</button>':''}</div>`;
-  if(!list.length)return h+'<div class="card"><div class="empty">Nothing found.</div></div>';
-  h+=`<div class="card">${list.slice(0,state.shown).map((r,i)=>`<div class="row">${r.removable?`<input type="checkbox" data-tidy-item="${state.tidy}:${i}" aria-label="Move to Trash" ${state.tidyPick.has(state.tidy+':'+i)?'checked':''}>`:''}<div class="grow"><div class="path">${esc(r.path)}${r.removable?'':'<span class="tag info">Protected</span>'}</div><div class="sub">Changed ${day(r.stamp.mtime_ns)}</div></div><span class="actions">${reveal(r.path)}${r.bytes?`<span class="size">${human(r.bytes)}</span>`:''}</span></div>`).join('')}</div>`;
+  h+=`<div class="controls"><span class="sub grow">${esc(note)}</span>${list.length?'<button class="ghost" id="tidyAll">Select all</button><button class="ghost" id="tidyNone">Select none</button>':''}</div>`;
+  if(!list.length)return h+empty('tick','Nothing found.');
+  h+=`<div class="card">${list.slice(0,state.shown).map((r,i)=>`<div class="row mid">${r.removable?`<input type="checkbox" data-tidy-item="${state.tidy}:${i}" aria-label="Move to Trash" ${state.tidyPick.has(state.tidy+':'+i)?'checked':''}>`:''}<div class="grow"><div>${pathText(r.path)}${r.removable?'':'<span class="tag info">Protected</span>'}</div><div class="sub">Changed ${day(r.stamp.mtime_ns)}</div></div><span class="actions">${reveal(r.path)}${r.bytes?`<span class="size">${human(r.bytes)}</span>`:''}</span></div>`).join('')}</div>`;
   if(list.length>state.shown)h+=`<div class="controls"><button class="ghost" id="moreTidy">Show more of ${num(list.length)}</button></div>`;
   return h;
 }
@@ -447,13 +592,13 @@ async function loadMap(dir){
   if(dir!==undefined)state.mapDir=dir;
   const r=await api('/api/map'+(state.mapDir!=null?'?dir='+state.mapDir:''));
   state.mapBusy=r.busy;state.mapLevel=r.level;state.largest=r.largest||[];state.mapProgress=r;
-  render();
+  refresh('home','map');
   if(r.busy)setTimeout(()=>loadMap().catch(()=>{}),800);
 }
 async function startMap(root){state.mapDir=null;await api('/api/map',root?{root}:{});state.mapBusy=true;render();return loadMap()}
 function fileRow(r){
   const box=r.removable?`<input type="checkbox" data-large="${esc(r.path)}" aria-label="Move to Trash" ${state.largePick.has(r.path)?'checked':''}>`:'';
-  return `<div class="row">${box}<div class="grow path">${esc(r.path)}${r.removable?'':'<span class="tag info">Protected</span>'}</div><span class="actions">${reveal(r.path)}<span class="size">${human(r.bytes)}</span></span></div>`;
+  return `<div class="row mid">${box}<div class="grow">${pathText(r.path)}${r.removable?'':'<span class="tag info">Protected</span>'}</div><span class="actions">${reveal(r.path)}<span class="size">${human(r.bytes)}</span></span></div>`;
 }
 /* Split the tiles in two by size, along the longer side, until each has its own space. */
 function layout(items,x,y,w,h,out){
@@ -467,38 +612,40 @@ function layout(items,x,y,w,h,out){
 }
 function treemap(l){
   const rows=l.rows.filter(r=>r.bytes>0).slice(0,40);const out=[];layout(rows,0,0,100,100,out);
-  const colors=['--t1','--t2','--t3','--t4','--t5','--t6'];
-  return `<div class="treemap" role="group" aria-label="Space used by folder">${out.map((r,i)=>{const big=r.w*r.h>1.2;
-    return `<button class="tm ${r.dir!=null?'':'file'}" ${r.dir!=null?`data-dir="${r.dir}"`:''} title="${esc(r.name)} · ${human(r.bytes)}" style="left:${r.x}%;top:${r.y}%;width:${r.w}%;height:${r.h}%;background:var(${colors[i%6]})">${big?`<b>${esc(r.name)}</b>${human(r.bytes)}`:''}</button>`}).join('')}</div>`;
+  const most=rows[0]?.bytes||1;
+  return `<div class="treemap" role="group" aria-label="Space used by folder">${out.map(r=>{const big=r.w>7&&r.h>12;const a=.12+.88*Math.sqrt(r.bytes/most);
+    return `<button class="tm ${a>.85?'strong':''} ${r.dir!=null?'':'file'}" ${r.dir!=null?`data-dir="${r.dir}"`:''} title="${esc(r.name)} · ${human(r.bytes)}" style="left:${r.x}%;top:${r.y}%;width:${r.w}%;height:${r.h}%;--a:${a.toFixed(2)}"><span>${big?`<b>${esc(r.name)}</b>${human(r.bytes)}`:''}</span></button>`}).join('')}</div>`;
 }
 function renderMap(){
   let h=heading('Space map','See which folders hold the most data. This reads file sizes only and changes nothing.')+banners();
   if(state.lastReport)h+=reportHtml(state.lastReport);
-  if(state.mapBusy)return h+`<div class="card"><div class="empty">Measuring… ${num(state.mapProgress?.files)} files, ${human(state.mapProgress?.bytes)}</div></div>`;
+  if(state.mapBusy)return h+empty('map',`Measuring… ${num(state.mapProgress?.files)} files, ${human(state.mapProgress?.bytes)}`);
   const pick=`<select id="mapDrive" aria-label="Drive to measure">${state.volumes.map(v=>`<option value="${esc(v.name==='This Mac'?'':v.path)}" ${state.mapRoot===(v.name==='This Mac'?'':v.path)?'selected':''}>${esc(v.name)}</option>`).join('')}</select>`;
   const l=state.mapLevel;
-  if(!l)return h+`<div class="card"><div class="empty"><div class="controls" style="justify-content:center">${state.volumes.length>1?pick:''}<button class="primary" id="startMap">Measure</button></div></div></div>`;
+  if(!l)return h+empty('map',`Pick a drive and see where its space goes.<div class="controls" style="justify-content:center;margin:18px 0 0">${state.volumes.length>1?pick:''}<button class="primary" id="startMap">Measure</button></div>`);
   const max=Math.max(1,...l.rows.map(r=>r.bytes));
-  h+=`<div class="controls"><span class="path grow">${esc(l.path)} · ${human(l.bytes)}</span>${l.parent!=null?`<button class="ghost" data-dir="${l.parent}">Up</button>`:''}${state.volumes.length>1?pick:''}<button class="ghost" id="startMap">Measure again</button></div>`;
+  h+=`<div class="controls"><span class="grow">${pathText(l.path)} <b class="size" style="margin-left:8px">${human(l.bytes)}</b></span>${l.parent!=null?`<button class="ghost" data-dir="${l.parent}">${icon('up')}Up</button>`:''}${state.volumes.length>1?pick:''}<button class="ghost" id="startMap">${icon('again')}Measure again</button></div>`;
   h+=treemap(l);
-  h+=`<div class="card">${l.rows.map(r=>r.dir!=null?`<div class="row clickable" data-dir="${r.dir}"><div class="grow"><div>${esc(r.name)}</div><div class="bar"><i style="width:${(r.bytes/max*100).toFixed(1)}%"></i></div></div><div class="size">${human(r.bytes)}</div></div>`:fileRow(r)).join('')}</div>`;
-  h+=`<h2>Largest files on this disk</h2><div class="sub" style="margin-bottom:10px">Tick a file to move it to the Trash. Back up anything irreplaceable first: this is the only copy unless you made another.</div><div class="card">${state.largest.map(fileRow).join('')||'<div class="empty">None above 50 MB.</div>'}</div>`;
+  const dirs=l.rows.filter(r=>r.dir!=null),files=l.rows.filter(r=>r.dir==null);
+  if(dirs.length)h+=`<div class="split"><div class="card">${dirs.map(r=>`<button class="share" data-dir="${r.dir}" style="--w:${(r.bytes/max*100).toFixed(1)}%">${icon('folder')}<span class="grow">${esc(r.name)}</span><span class="size">${human(r.bytes)}</span></button>`).join('')}</div></div>`;
+  if(files.length)h+=`<div class="card">${files.map(fileRow).join('')}</div>`;
+  h+=`<h2>Largest files on this disk</h2><div class="sub" style="margin:-4px 0 12px">Tick a file to move it to the Trash. Back up anything irreplaceable first: this is the only copy unless you made another.</div><div class="card">${state.largest.map(fileRow).join('')||'<div class="empty">None above 50 MB.</div>'}</div>`;
   return h;
 }
 
 /* History */
-async function loadSessions(){state.sessions=await api('/api/sessions');render()}
+async function loadSessions(){state.sessions=await api('/api/sessions');refresh('history')}
 function renderHistory(){
   let h=heading('History','Every run is recorded here. Items moved to the Trash can be put back or freed.');
-  if(!state.sessions.length)return h+'<div class="card"><div class="empty">No runs yet.</div></div>';
+  if(!state.sessions.length)return h+empty('history','No runs yet.');
   const freed=state.sessions.reduce((a,s)=>a+Math.max(0,s.freed_measured),0);const waiting=state.sessions.reduce((a,s)=>a+s.in_trash_bytes,0);
   h+=`<div class="tiles"><div class="tile"><span class="sub">Freed so far</span><b>${human(freed)}</b></div><div class="tile"><span class="sub">Waiting in Trash</span><b>${human(waiting)}</b></div><div class="tile"><span class="sub">Runs</span><b>${num(state.sessions.length)}</b></div></div>`;
   return h+state.sessions.map(s=>{const d=state.detail[s.id];
-    return `<div class="card"><div class="row"><div class="grow"><div class="title">${new Date(s.started*1000).toLocaleString()}</div>
+    return `<div class="card"><div class="row mid">${badge(s.restorable?'undo':'tick')}<div class="grow"><div class="title">${new Date(s.started*1000).toLocaleString()}</div>
     <div class="sub">${s.actions} actions · ${human(s.freed_measured)} freed${s.in_trash_items?` · ${s.in_trash_items} items waiting in Trash (${human(s.in_trash_bytes)})`:''}</div>
-    <button class="link" data-detail="${esc(s.id)}">${d?'Hide details':'What happened'}</button></div>
-    ${s.restorable?`<span class="actions"><button class="ghost" data-undo="${esc(s.id)}">Put back</button><button class="primary" data-free="${esc(s.id)}">Free this space</button></span>`:''}</div>
-    ${d?`<div class="scrolly" style="margin:0 14px 12px">${d.map(e=>`<div class="sub"><b>${esc(e.t)}</b> <span class="path">${esc(e.target||e.rule||'')}</span></div>`).join('')||'<span class="sub">Nothing recorded.</span>'}</div>`:''}</div>`}).join('');
+    <button class="link ${d?'open':''}" data-detail="${esc(s.id)}" aria-expanded="${!!d}">${d?'Hide details':'What happened'}${icon('next')}</button></div>
+    ${s.restorable?`<span class="actions"><button class="ghost" data-undo="${esc(s.id)}">${icon('undo')}Put back</button><button class="primary" data-free="${esc(s.id)}">Free this space</button></span>`:''}</div>
+    ${d?`<div class="scrolly" style="margin:0 18px 18px">${d.map(e=>`<div class="sub"><b>${esc(e.t)}</b> <span class="path">${esc(e.target||e.rule||'')}</span></div>`).join('')||'<span class="sub">Nothing recorded.</span>'}</div>`:''}</div>`}).join('');
 }
 function reportHtml(r){
   let h=`<div class="tiles"><div class="tile"><span class="sub">Freed now</span><b>${human(r.freed_measured)}</b></div>`;
@@ -506,8 +653,8 @@ function reportHtml(r){
   if(r.cloned)h+=`<div class="tile"><span class="sub">Replaced with clones</span><b>${r.cloned}</b></div>`;
   if(r.snapshots)h+=`<div class="tile"><span class="sub">Snapshots holding space</span><b>${r.snapshots}</b></div>`;
   h+='</div>';
-  if(r.in_trash_items)h+=`<div class="notice">Items in the Trash still use space. Free them from <button class="link" data-goto="history">History</button>.</div>`;
-  if(r.halted)h+=`<div class="notice bad">${esc(r.halted)}</div>`;
+  if(r.in_trash_items)h+=notice(`Items in the Trash still use space. Free them from <button class="link" data-goto="history">History</button>.`,'plain','info');
+  if(r.halted)h+=notice(esc(r.halted),'bad');
   if(r.skipped&&r.skipped.length)h+=`<details><summary>${r.skipped.length} left in place</summary>${r.skipped.slice(0,50).map(s=>`<div class="sub path" style="padding:2px 14px">${esc(s)}</div>`).join('')}</details>`;
   return h;
 }
@@ -525,8 +672,8 @@ function renderSettings(){
   ${field('Reference folders','One per line. Copies here are always kept and never offered for removal, like a master archive.',`<textarea id="cfgReference">${esc(c.reference.join('\n'))}</textarea>`)}
   ${field('Smallest file to report','In MB. Smaller files are still compared when matching folders.',`<input type="number" id="cfgMin" min="0" value="${c.min_file_mb}">`)}
   ${field('Drive speed','Slow reads one or two files at a time, which suits spinning disks. Auto asks macOS.',sel('cfgSpeed',[['auto','Auto'],['fast','Fast (SSD)'],['slow','Slow (spinning disk)']],c.drive_speed))}
-  ${field('Remember hashes','Unchanged files are not read again, so repeat scans of a large drive take minutes rather than hours.',`<input type="checkbox" id="cfgCache" ${c.hash_cache?'checked':''}>`)}
-  ${field('Remember last results','Keeps the last scan after you close TwinSweep.',`<input type="checkbox" id="cfgResults" ${c.remember_results?'checked':''}>`)}
+  ${field('Remember hashes','Unchanged files are not read again, so repeat scans of a large drive take minutes rather than hours.',`<input type="checkbox" class="switch" aria-label="Remember hashes" id="cfgCache" ${c.hash_cache?'checked':''}>`)}
+  ${field('Remember last results','Keeps the last scan after you close TwinSweep.',`<input type="checkbox" class="switch" aria-label="Remember last results" id="cfgResults" ${c.remember_results?'checked':''}>`)}
   </div><h2>Forgotten files</h2><div class="card">
   ${field('Big means at least','In MB.',`<input type="number" id="cfgLarge" min="1" value="${c.large_file_mb}">`)}
   ${field('Forgotten after','Days without a change.',`<input type="number" id="cfgOld" min="1" value="${c.old_after_days}">`)}
@@ -534,10 +681,10 @@ function renderSettings(){
   ${field('Theme','',sel('cfgTheme',[['auto','Match the system'],['light','Light'],['dark','Dark']],c.theme))}
   ${field('Default removal','You can change this on every review.',sel('cfgMethod',[['trash','Move to Trash'],['delete','Delete now'],['clone','Share space (macOS)']],c.method))}
   ${field('Copy to keep','Chosen for you in each group after a scan. You can change any of them.',sel('cfgKeep',[['best','Recommended copy'],['oldest','Oldest copy'],['newest','Newest copy'],['shortest','Shortest path']],c.keep_rule))}
-  </div><div class="controls"><button class="primary" id="saveCfg">Save settings</button></div>
+  </div><div class="controls" style="margin-top:18px"><button class="primary" id="saveCfg">Save settings</button></div>
   <h2>Your data</h2><div class="card">
-  <div class="row"><div class="grow"><div class="title">Saved hashes</div><div class="sub">${human(d?.cache_bytes)}. File paths and fingerprints, never file contents.</div></div><button class="ghost" data-forget="cache">Clear</button></div>
-  <div class="row"><div class="grow"><div class="title">Last results</div><div class="sub">The list of duplicates from your last scan.</div></div><button class="ghost" data-forget="results">Clear</button></div>
+  <div class="row mid"><div class="grow"><div class="title">Saved hashes</div><div class="sub">${human(d?.cache_bytes)}. File paths and fingerprints, never file contents.</div></div><button class="ghost" data-forget="cache">Clear</button></div>
+  <div class="row mid"><div class="grow"><div class="title">Last results</div><div class="sub">The list of duplicates from your last scan.</div></div><button class="ghost" data-forget="results">Clear</button></div>
   <div class="row"><div class="grow"><div class="title">Settings file</div><div class="path sub">${esc(d?.config_path)}</div></div></div>
   </div><div class="sub">TwinSweep ${esc(d?.version)} · Press ? for keyboard shortcuts.</div>`;
 }
@@ -567,8 +714,20 @@ function updateDrawer(){
   }
   $('drawer').classList.toggle('show',!!text);$('drawerText').textContent=text;$('drawerBtn').textContent=label;
 }
+/* A redraw replaces every control, so put the keyboard focus and any half-typed text back. */
+const same=e=>[e.tagName,e.id,JSON.stringify(e.dataset)].join();
 function render(){
+  const held=$('main').contains(document.activeElement)?document.activeElement:null;
+  const typed=held&&held.id&&/^(INPUT|TEXTAREA)$/.test(held.tagName)&&held.type!=='checkbox'?held.value:null;
   renderTabs();
+  draw();
+  if(!held)return;
+  const now=[...$('main').querySelectorAll('button,input,select,textarea')].find(e=>same(e)===same(held));
+  if(now){now.focus({preventScroll:true});if(typed!==null)now.value=typed}
+}
+/* For news that arrives by itself: redraw only the sections that show it, so nothing being edited elsewhere is lost. */
+function refresh(...shown){if(shown.includes(state.tab))render();else updateDrawer()}
+function draw(){
   $('main').innerHTML={home:renderHome,clean:renderClean,dupes:renderDupes,tidy:renderTidy,map:renderMap,history:renderHistory,settings:renderSettings}[state.tab]();
   updateDrawer();
 }
@@ -621,8 +780,10 @@ async function run(id){
       if($('dlg').open)$('dlg').close();
       state.lastReport=r.report;state.choice={};state.excluded={};state.peeks={};
       await loadDisk();
-      if(state.tab==='clean'){state.rules=null;state.seeded=false;loadRules()}
-      else if(state.tab==='dupes'||state.tab==='tidy'){
+      // The caches are measured again after every run, so the list on screen is out of date.
+      state.rules=null;if(state.tab==='clean')state.seeded=false;
+      loadRules().catch(()=>{});
+      if(state.tab==='dupes'||state.tab==='tidy'){
         // Group numbers no longer match the disk. Short scans just rerun.
         const quickScan=state.scan&&state.scan.stats.seconds<60;state.tidyPick.clear();
         if(quickScan&&state.scan.roots.length){state.roots=state.scan.roots.map(String);await startScan()}else{state.scan=null;state.stale=true}
@@ -644,10 +805,10 @@ async function pollScan(){
   const now=Date.now();
   if(state.mark&&now>state.mark.at){const inst=(r.settled-state.mark.settled)/((now-state.mark.at)/1000);state.rate=state.rate==null?inst:state.rate*.8+inst*.2}
   state.mark={at:now,settled:r.settled};state.progress=r;
-  if(r.scanning){if(state.tab==='dupes')render();setTimeout(()=>pollScan().catch(()=>{}),700);return}
-  const done=await api('/api/scan');state.scanning=false;showResult(done.result);render();toast('Scan finished');
+  if(r.scanning){if(state.tab==='dupes')showProgress();setTimeout(()=>pollScan().catch(()=>{}),700);return}
+  const done=await api('/api/scan');state.scanning=false;showResult(done.result);refresh('home','dupes','tidy');toast('Scan finished');
 }
-function addRoot(path){path=String(path||'').trim();if(path&&!state.roots.includes(path)){state.roots.push(path);render()}}
+function addRoot(path){path=String(path||'').trim();if(path&&!state.roots.includes(path)){state.roots.push(path);if($('rootBox'))$('rootBox').value='';render()}}
 async function exportResults(format){
   const r=await fetch('/api/export?format='+format,{headers:{'X-Twinsweep-Token':token}});
   if(!r.ok)return alertBox('Nothing to export yet.');
@@ -718,7 +879,7 @@ $('main').addEventListener('click',async e=>{
     if(t.id==='allExact')return reviewDupes(true);
     if(t.id==='saveCfg')return saveSettings();
     if(t.dataset.keep!==undefined){const k=t.dataset.kind;const g=listFor(k).find(x=>x.id==t.dataset.g);
-      const c=choiceFor(k,g);const i=+t.dataset.keep;const was=c.keeper;c.keeper=i;c.remove.delete(i);if(c.remove.size&&canRemove(k,g.members[was]))c.remove.add(was);return render()}
+      const c=choiceFor(k,g);const i=+t.dataset.keep;const was=c.keeper;const picked=c.remove.size>0;c.keeper=i;c.remove.delete(i);if(picked&&canRemove(k,g.members[was]))c.remove.add(was);return render()}
     if(t.dataset.view){state.dupView=t.dataset.view;state.shown=PAGE;return render()}
     if(t.dataset.dir!==undefined)return loadMap(+t.dataset.dir);
     if(t.dataset.undo){const r=await api('/api/undo',{id:t.dataset.undo});state.lastReport=null;await loadSessions();await loadDisk();
@@ -738,12 +899,15 @@ document.addEventListener('keydown',e=>{
   if(e.key==='?')dialog('Keyboard shortcuts',`<div class="sub">1 to ${tabs.length}: switch section</div><div class="sub">/: search duplicates</div><div class="sub">Esc: leave a text box or close this</div>`,[{label:'Close',primary:true}]);
 });
 $('drawerBtn').onclick=review;
-// Some files have no preview, such as a damaged video. Hide the gap rather than a broken image.
-document.addEventListener('error',e=>{if(e.target.tagName==='IMG')e.target.style.visibility='hidden'},true);
+// Some files have no preview, such as a damaged video. Show the file type instead of a broken image.
+document.addEventListener('error',e=>{const t=e.target;if(t.tagName!=='IMG')return;
+  if(!t.dataset.big)return void(t.style.visibility='hidden');
+  const kind=t.dataset.big;const m=listFor(kind).find(x=>x.id==t.dataset.g)?.members[+t.dataset.m];
+  const stand=document.createElement('span');stand.className='ico nothumb';stand.innerHTML=icon(m?typeOf(m.path):'other');t.replaceWith(stand)},true);
 render();
 const ready=Promise.all([loadConfig(),loadDisk()]);
 ready.then(render).catch(e=>alertBox(e.message));
-api('/api/volumes').then(v=>{state.volumes=v;render()}).catch(()=>{});
+api('/api/volumes').then(v=>{state.volumes=v;refresh('home','dupes','map')}).catch(()=>{});
 loadRules().catch(e=>alertBox(e.message));
 ready.then(()=>api('/api/scan')).then(r=>{if(r.scanning){state.scanning=true;pollScan()}else if(r.result){showResult(r.result);render()}}).catch(()=>{});
 </script>

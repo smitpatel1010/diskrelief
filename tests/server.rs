@@ -91,6 +91,7 @@ impl Server {
 fn the_start_link_works_once() {
     let s = start("once");
     assert_eq!(s.get("/", "").status, 403, "no page without the link");
+    assert_eq!(s.get("/icon.svg", "").status, 200, "the browser asks for the tab icon without the cookie");
     assert_eq!(s.get("/?start=wrong", "").status, 403);
     s.sign_in();
     assert_eq!(s.get(&format!("/?start={}", s.start), "").status, 403, "a copied link is now useless");

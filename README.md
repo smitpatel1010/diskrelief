@@ -5,8 +5,14 @@
 Everything runs on your own computer: no accounts, no telemetry, no AI and no uploads. Scanning only
 reads, and nothing changes until you review it and confirm.
 
+<picture>
+  <source media="(prefers-color-scheme: dark)" srcset="docs/images/overview-dark.webp">
+  <img src="docs/images/overview-light.webp" alt="The Overview screen: free space, a bar showing what is used and what is safe to clear, and four places to start">
+</picture>
+
 ## Contents
 
+- [Screenshots](#screenshots)
 - [Quick start](#quick-start)
 - [Your first clean-up](#your-first-clean-up)
 - [What each section does](#what-each-section-does)
@@ -20,6 +26,39 @@ reads, and nothing changes until you review it and confirm.
 - [Privacy and security](#privacy-and-security)
 - [Development](#development)
 - [Status](#status)
+
+## Screenshots
+
+These show made-up files on a small test disk. Light and dark follow your system, or use the button at the
+bottom of the sidebar.
+
+**Duplicates.** One copy in each group is kept, and you choose which.
+
+<picture>
+  <source media="(prefers-color-scheme: dark)" srcset="docs/images/duplicates-dark.webp">
+  <img src="docs/images/duplicates-light.webp" alt="A list of duplicate groups, each with one copy marked Keep and the others ticked for removal">
+</picture>
+
+**Look-alikes.** Compare a resized photo with the original before you decide.
+
+<picture>
+  <source media="(prefers-color-scheme: dark)" srcset="docs/images/compare-dark.webp">
+  <img src="docs/images/compare-light.webp" alt="Two versions of the same picture side by side, with their dimensions and file sizes">
+</picture>
+
+**Quick clean.** Every item says what it removes and how safe that is.
+
+<picture>
+  <source media="(prefers-color-scheme: dark)" srcset="docs/images/quick-clean-dark.webp">
+  <img src="docs/images/quick-clean-light.webp" alt="A list of caches with sizes, each labelled Safe or Check first">
+</picture>
+
+**Space map.** Bigger, brighter tiles hold more data. Click one to look inside.
+
+<picture>
+  <source media="(prefers-color-scheme: dark)" srcset="docs/images/space-map-dark.webp">
+  <img src="docs/images/space-map-light.webp" alt="A treemap of folders, where Movies takes the most space">
+</picture>
 
 ## Quick start
 

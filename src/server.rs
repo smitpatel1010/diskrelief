@@ -28,6 +28,7 @@ use std::sync::{Arc, Mutex};
 use std::time::{Duration, Instant};
 
 const PAGE: &str = include_str!("ui.html");
+const ICON: &str = include_str!("icon.svg");
 const MAX_BODY: usize = 4 << 20;
 const MAX_HEAD: usize = 64 * 1024;
 const MAX_CONNECTIONS: usize = 64;
@@ -426,8 +427,9 @@ fn make_plan(app: &App, body: PlanBody) -> Result<Value, String> {
         Some(scan) => apply::build_plan(scan, &selection, body.method),
         None => Plan { id: util::new_id(), created: util::now(), method: body.method, actions: Vec::new(), dropped: Vec::new() },
     };
-    let views = app.rules.lock().unwrap().clone().unwrap_or_default();
+    let views = app.rules.lock().unwrap().clone();
     for pick in body.clean {
+        let views = views.as_ref().ok_or("Still measuring what can be cleared. Try again in a moment.")?;
         let view = views.iter().find(|v| v.id == pick.rule).ok_or("Unknown cleanup item.")?;
         let bytes = match &pick.paths {
             Some(paths) => view.items.iter().filter(|i| paths.contains(&i.path)).map(|i| i.bytes).sum(),
@@ -506,7 +508,7 @@ fn thumb_path(app: &App, kind: &str, group: u32, member: usize) -> Option<PathBu
 fn thumb(app: &App, path: &PathBuf, size: u32) -> Option<Vec<u8>> {
     let key = (path.clone(), size);
     if let Some(data) = app.thumbs.lock().unwrap().get(&key) {
-        return Some(data.clone());
+        return (!data.is_empty()).then(|| data.clone());
     }
     while app.thumbs_running.fetch_add(1, Ordering::SeqCst) >= THUMB_WORKERS {
         app.thumbs_running.fetch_sub(1, Ordering::SeqCst);
@@ -515,13 +517,14 @@ fn thumb(app: &App, path: &PathBuf, size: u32) -> Option<Vec<u8>> {
     let local = std::fs::symlink_metadata(path).map_or(false, |m| !platform::is_dataless(&m));
     let data = if local { platform::thumbnail(path, size) } else { None };
     app.thumbs_running.fetch_sub(1, Ordering::SeqCst);
-    let data = data?;
+    // An empty entry means it has no preview. A damaged video can take the full time limit to say so.
+    let data = data.unwrap_or_default();
     let mut cache = app.thumbs.lock().unwrap();
     if cache.len() >= THUMB_CACHE {
         cache.clear();
     }
     cache.insert(key, data.clone());
-    Some(data)
+    (!data.is_empty()).then_some(data)
 }
 
 fn forget(app: &App, what: &str) -> Result<(), String> {
@@ -553,6 +556,9 @@ fn handle(app: Arc<App>, mut stream: TcpStream) {
     }
     if req.method == "GET" && req.path == "/" {
         return open_page(&app, &req, &mut stream);
+    }
+    if req.method == "GET" && req.path == "/icon.svg" {
+        return respond(&mut stream, "200 OK", "image/svg+xml", ICON.as_bytes());
     }
     if req.path == "/favicon.ico" {
         return respond(&mut stream, "204 No Content", "text/plain", b"");
